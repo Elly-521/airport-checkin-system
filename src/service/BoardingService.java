@@ -24,14 +24,14 @@ public class BoardingService {
 
         // 1. 必須是 CHECKED_IN 才能登機
         if (passenger.getStatus() != PassengerStatus.CHECKED_IN) {
-            System.out.println("登機失敗：" + passenger.getName()
-                    + " 目前狀態為 " + passenger.getStatus() + "，需先完成報到");
+            System.out.println("Boarding failed: " + passenger.getName()
+                    + " is " + passenger.getStatus() + ", please check in first.");
             return false;
         }
 
         // 2. 旅客狀態改成 BOARDED（由成員3的 Passenger.board() 負責）
         passenger.board();
-        System.out.println("登機成功：" + passenger.getName());
+        System.out.println("Boarding successful: " + passenger.getName());
         return true;
     }
 
