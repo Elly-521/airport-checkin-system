@@ -4,9 +4,12 @@ import model.BoardingPass;
 import model.Booking;
 import model.Passenger;
 import model.PassengerStatus;
+import model.SeatClass;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 
 
 // 負責：成員6（登機證與登機）
@@ -18,14 +21,36 @@ public class BoardingService {
     // 登機成功回傳 true
     public boolean board(BoardingPass pass) {
         if (pass == null) {
+            System.out.println("Boarding failed: no boarding pass.");
             return false;
         }
+        Booking booking = pass.getBooking();
         Passenger passenger = pass.getBooking().getPassenger();
 
-        // 1. 必須是 CHECKED_IN 才能登機
+        // 訂位或航班已取消，不能登機
+        if (booking.isCancelled()) {
+            System.out.println("Boarding failed: booking " + booking.getBookingRef()
+                    + " is cancelled.");
+            return false;
+        }
+        if (booking.getFlight().isCancelled()) {
+            System.out.println("Boarding failed: flight "
+                    + booking.getFlight().getFlightNo() + " is cancelled.");
+            return false;
+        }
+
+        // 必須是 CHECKED_IN 才能登機
         if (passenger.getStatus() != PassengerStatus.CHECKED_IN) {
             System.out.println("Boarding failed: " + passenger.getName()
                     + " is " + passenger.getStatus() + ", please check in first.");
+            return false;
+        }
+        //（加強）超過登機截止時間，拒絕登機
+        LocalDateTime deadline = booking.getFlight().getDepartureTime()
+                .minusMinutes(BOARDING_CLOSE_MINUTES);
+        if (!LocalDateTime.now().isBefore(deadline)) {
+            System.out.println("Boarding failed: boarding for "
+                    + booking.getFlight().getFlightNo() + " is closed.");
             return false;
         }
 
@@ -39,8 +64,8 @@ public class BoardingService {
     // 登機順序：商務艙優先，同艙等維持原本順序
     public List<BoardingPass> getBoardingOrder(List<BoardingPass> passes) {
         List<BoardingPass> sorted = new ArrayList<>(passes);
-        sorted.sort((a, b) -> b.getBooking().getSeatClass().ordinal()
-                            - a.getBooking().getSeatClass().ordinal());
+        sorted.sort(Comparator.comparingInt(
+                (BoardingPass p) -> boardingPriority(p.getBooking().getSeatClass())));
         return sorted;
     }
 
@@ -55,5 +80,14 @@ public class BoardingService {
             }
         }
         return result;
+    }
+
+    // 數字越小越先登機。用名稱比對，這樣成員4還沒加 PREMIUM_ECONOMY 時也能編譯
+    private int boardingPriority(SeatClass seatClass) {
+        switch (seatClass.name()) {
+            case "BUSINESS":        return 0;
+            case "PREMIUM_ECONOMY": return 1;
+            default:                return 2;
+        }
     }
 }

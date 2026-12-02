@@ -27,14 +27,13 @@ public class BoardingPass implements Printable {
         Seat seat = booking.getSeat();
 
         System.out.println("========== Boarding Pass ==========");
-        System.out.println("Pass No.：" + passNo);
-        System.out.println("Name    ：" + booking.getPassenger().getName());
-        System.out.println("Flight    ：" + flight.getFlightNo()
+        System.out.println("Pass No.       ：" + passNo);
+        System.out.println("Name           ：" + booking.getPassenger().getName());
+        System.out.println("Flight         ：" + flight.getFlightNo()
             + "  " + flight.getOrigin() + " → " + flight.getDestination());
-        System.out.println("Seat    ：" + (seat == null ? "Not assigned" : seat.getSeatNo()));
-        System.out.println("Gate  ：" + flight.getGate());
+        System.out.println("Seat           ：" + (seat == null ? "Not assigned" : seat.getSeatNo()));
+        System.out.println("Gate           ：" + flight.getGate());
         System.out.println("Boarding Time  ：" + boardingTime.format(fmt));
-        System.out.println("============================");
-        // TODO: 印出登機證（姓名、航班、座位、登機門、登機時間）
+        System.out.println("===================================");
     }
 }
