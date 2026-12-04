@@ -32,7 +32,11 @@ public class Booking {
     public void setSeat(Seat seat) { this.seat = seat; }
     public void addBaggage(Baggage baggage) { baggages.add(baggage); }
 
-    // TODO（加強）：取消訂位，已報到的不能取消
+    // 取消訂位，已報到的不能取消
     public void cancel() {
+        if (passenger.getStatus() != PassengerStatus.BOOKED) {
+        throw new IllegalStateException("Cannot cancel after check-in.");
     }
+    cancelled = true;
+}
 }
