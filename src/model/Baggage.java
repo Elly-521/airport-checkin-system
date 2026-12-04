@@ -20,9 +20,9 @@ public class Baggage implements Printable {
 
     @Override
     public void print() {
-        System.out.println("========== 行李條 ==========");
-        System.out.println("行李編號：" + tagNo);
-        System.out.printf("行李重量：%.1f kg%n", weightKg);
-        System.out.println("============================");
+        System.out.println("========== Baggage Tag ==========");
+        System.out.println("Tag No. : " + tagNo);
+        System.out.printf("Weight  : %.1f kg%n", weightKg);
+        System.out.println("=================================");
     }
 }
