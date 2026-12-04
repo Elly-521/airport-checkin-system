@@ -1,6 +1,6 @@
 package model;
 
-// 負責：成員4（座位）
+// Owner: Member 4 (Seats)
 public class BusinessSeat extends Seat {
 
     public BusinessSeat(String seatNo) {
@@ -12,4 +12,10 @@ public class BusinessSeat extends Seat {
 
     @Override
     public int getFreeBaggageKg() { return 32; }
+
+    @Override
+    public int getBoardingPriority() {return 0; }
+
+    @Override
+    public int getOverweightFeePerKg() {return 100; }
 }
