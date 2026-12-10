@@ -37,6 +37,6 @@ public abstract class Seat {
 
     @Override
     public String toString() {
-        return seatNo + "(" + getSeatClass() + (available ? "" : ", 已佔用") + ")";
+            return seatNo + "(" + getSeatClass() + (available ? "" : ", occupied") + ")";
     }
 }

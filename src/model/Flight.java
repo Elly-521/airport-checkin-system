@@ -22,10 +22,10 @@ public class Flight {
     public Flight(String flightNo, String origin, String destination,
                   LocalDateTime departureTime, String gate) {
         if (flightNo == null || flightNo.isBlank()) {
-            throw new IllegalArgumentException("航班編號不能是空的");
+            throw new IllegalArgumentException("Flight number cannot be empty");
         }
         if (departureTime == null) {
-            throw new IllegalArgumentException("起飛時間不能是空的");
+            throw new IllegalArgumentException("Departure time cannot be empty");
         }
         this.flightNo = flightNo;
         this.origin = origin;
@@ -45,7 +45,7 @@ public class Flight {
     // 新增座位，座位號碼不能重複
     public void addSeat(Seat seat) {
         if (findSeat(seat.getSeatNo()) != null) {
-            throw new IllegalArgumentException("座位 " + seat.getSeatNo() + " 已經存在");
+            throw new IllegalArgumentException("Seat" + seat.getSeatNo() + " already exists");
         }
         seats.add(seat);
     }
@@ -54,7 +54,7 @@ public class Flight {
     public void changeGate(String newGate) {
         checkNotCancelled();
         if (newGate == null || newGate.isBlank()) {
-            throw new IllegalArgumentException("登機門不能是空的");
+            throw new IllegalArgumentException("Gate cannot be empty");
         }
         this.gate = newGate.trim().toUpperCase();
     }
@@ -63,7 +63,7 @@ public class Flight {
     public void delay(int minutes) {
         checkNotCancelled();
         if (minutes <= 0) {
-            throw new IllegalArgumentException("延誤分鐘數必須大於 0");
+            throw new IllegalArgumentException("Delay minutes must be a positive number");
         }
         this.departureTime = departureTime.plusMinutes(minutes);
     }
@@ -96,17 +96,17 @@ public class Flight {
 
     private void checkNotCancelled() {
         if (cancelled) {
-            throw new IllegalStateException("航班 " + flightNo + " 已取消");
+            throw new IllegalStateException("Flight " + flightNo + " has been cancelled");
         }
     }
 
     // 印出航班資訊
     @Override
     public String toString() {
-        return String.format("%s %s → %s | 起飛 %s | 登機門 %s | 空位 %d/%d%s",
+        return String.format("%s %s → %s | Departure %s | Gate %s | Available Seats %d/%d%s",
                 flightNo, origin, destination,
                 departureTime.format(TIME_FORMAT), gate,
                 getAvailableSeatCount(), seats.size(),
-                cancelled ? " | 【已取消】" : "");
+                cancelled ? " | 【CANCELLED】" : "");
     }
 }
