@@ -28,10 +28,10 @@ import java.time.format.DateTimeFormatter;
 //   AirportGUI（視窗）
 //    └─ JTabbedPane（分頁）
 //        ├─ 航班資訊 ← createFlightPanel()
+//        ├─ 訂票     ← createBookingPanel()
 //        ├─ 報到     ← createCheckInPanel()
 //        ├─ 登機     ← createBoardingPanel()
-//        ├─ 統計報表 ← createReportPanel()
-//        └─ 訂票     ← createBookingPanel()
+//        └─ 統計報表 ← createReportPanel()
 public class AirportGUI extends JFrame {
 
     // ===== 資料 =====
@@ -62,10 +62,10 @@ public class AirportGUI extends JFrame {
         // 建立分頁，每個分頁是一個 JPanel
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Flights", createFlightPanel());
+        tabs.addTab("Booking", createBookingPanel());
         tabs.addTab("Check-in", createCheckInPanel());
         tabs.addTab("Boarding", createBoardingPanel());
         tabs.addTab("Report", createReportPanel());
-        tabs.addTab("Booking", createBookingPanel());
 
         add(tabs);
     }
@@ -141,7 +141,7 @@ public class AirportGUI extends JFrame {
     }
 
     // =====================================================
-    // 分頁 2：報到
+    // 分頁 3：報到
     // =====================================================
     private JPanel createCheckInPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
@@ -236,7 +236,7 @@ public class AirportGUI extends JFrame {
     }
 
     // =====================================================
-    // 分頁 3：登機
+    // 分頁 4：登機
     // =====================================================
     private JPanel createBoardingPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
@@ -278,7 +278,7 @@ public class AirportGUI extends JFrame {
     }
 
     // =====================================================
-    // 分頁 4：統計報表（成員1 的加強功能）
+    // 分頁 5：統計報表（成員1 的加強功能）
     // =====================================================
     private JPanel createReportPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
@@ -311,7 +311,7 @@ public class AirportGUI extends JFrame {
         }
     }
 
-    // 分頁 5：選擇航班與艙等，建立一筆訂位。
+    // 分頁 2：選擇航班與艙等，建立一筆訂位。
     private JPanel createBookingPanel() {
         JPanel panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));

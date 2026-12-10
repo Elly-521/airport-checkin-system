@@ -1,0 +1,31 @@
+---
+config:
+  theme: neutral
+  htmlLabels: false
+  themeVariables:
+    fontFamily: "Arial, PingFang TC, sans-serif"
+---
+flowchart TB
+    subgraph ui["操作入口"]
+        GUI["AirportGUI<br/>Swing 五個分頁"]
+        CLI["AirportSystem<br/>命令列選單"]
+    end
+    Samples["SampleData<br/>Swing 範例資料"]
+    subgraph app["應用資料與服務"]
+        Operations["AirportOperations<br/>訂位、登機證、報表"]
+        CheckIn["CheckInService<br/>櫃台與線上報到、行李"]
+        Boarding["BoardingService<br/>登機、優先序與未登機名單"]
+    end
+    Model["model<br/>Flight、Seat、Booking<br/>Passenger、Baggage<br/>BoardingPass"]
+
+    GUI -->|載入| Samples
+    Samples -->|建立| Operations
+    GUI -->|訂位與報表| Operations
+    CLI --> Operations
+    GUI -->|報到與行李| CheckIn
+    GUI --> Boarding
+    CLI --> CheckIn
+    CLI --> Boarding
+    Operations --> Model
+    CheckIn --> Model
+    Boarding --> Model

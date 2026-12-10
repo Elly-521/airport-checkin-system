@@ -1,0 +1,27 @@
+---
+config:
+  theme: neutral
+  htmlLabels: false
+  themeVariables:
+    fontFamily: "Arial, PingFang TC, sans-serif"
+---
+flowchart TB
+    Flights["Flights 查詢航班及座位"]
+    Booking["Booking 選航班與艙等<br/>輸入旅客資料"]
+    BookCheck{"資料有效、航班開放<br/>且有艙等餘位？"}
+    Ref["建立訂位代號<br/>BOOKED"]
+    In["Check-in 輸入代號<br/>選擇同艙等座位"]
+    InCheck{"符合報到截止<br/>旅客和座位規則？"}
+    Pass["占用座位並產生登機證<br/>CHECKED_IN"]
+    Boarding["Boarding 以代號查找登機證"]
+    BoardCheck{"有有效登機證<br/>且尚未截止？"}
+    Boarded["登機成功<br/>BOARDED"]
+    Report["Report 重新整理<br/>按航班統計，排除取消訂位"]
+
+    Flights --> Booking --> BookCheck
+    BookCheck -->|是| Ref --> In --> InCheck
+    BookCheck -->|否：顯示原因| Booking
+    InCheck -->|是| Pass --> Boarding --> BoardCheck
+    InCheck -->|否：顯示原因| In
+    BoardCheck -->|是| Boarded --> Report
+    BoardCheck -->|否：顯示原因| Boarding

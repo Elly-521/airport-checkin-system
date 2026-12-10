@@ -21,6 +21,7 @@ public class BoardingReferenceGuiTest {
             try {
                 gui.setVisible(true);
                 JTabbedPane tabs = (JTabbedPane) gui.getContentPane().getComponent(0);
+                expectTabOrder(tabs);
                 expectSeatDisplay(tabs, "10A (ECONOMY)  available");
                 expectReport(tabs, 3, 0, 0);
 
@@ -49,6 +50,16 @@ public class BoardingReferenceGuiTest {
         System.out.println("All five Swing tabs passed, including a new booking through boarding.");
     }
 
+    private static void expectTabOrder(JTabbedPane tabs) {
+        List<String> expected = List.of("Flights", "Booking", "Check-in", "Boarding", "Report");
+        if (tabs.getTabCount() != expected.size()) throw new AssertionError("Expected five tabs");
+        for (int index = 0; index < expected.size(); index++) {
+            if (!expected.get(index).equals(tabs.getTitleAt(index))) {
+                throw new AssertionError("Expected tab " + (index + 1) + " to be " + expected.get(index));
+            }
+        }
+    }
+
     private static void book(JTabbedPane tabs) {
         tabs.setSelectedIndex(tabs.indexOfTab("Booking"));
         Component bookingPanel = tabs.getSelectedComponent();
@@ -66,7 +77,7 @@ public class BoardingReferenceGuiTest {
     }
 
     private static void expectSeatDisplay(JTabbedPane tabs, String expectedSeat) {
-        tabs.setSelectedIndex(0);
+        tabs.setSelectedIndex(tabs.indexOfTab("Flights"));
         Component flightsPanel = tabs.getSelectedComponent();
         click(flightsPanel, "Refresh");
         JTable flights = componentsOfType(flightsPanel, JTable.class).get(0);
@@ -78,7 +89,7 @@ public class BoardingReferenceGuiTest {
     }
 
     private static void checkIn(JTabbedPane tabs, String ref, String seat, String baggage, String method) {
-        tabs.setSelectedIndex(1);
+        tabs.setSelectedIndex(tabs.indexOfTab("Check-in"));
         Component checkInPanel = tabs.getSelectedComponent();
         List<JTextField> checkInFields = componentsOfType(checkInPanel, JTextField.class);
         checkInFields.get(0).setText(ref);
@@ -92,7 +103,7 @@ public class BoardingReferenceGuiTest {
     }
 
     private static void board(JTabbedPane tabs, String boardingRef) {
-        tabs.setSelectedIndex(2);
+        tabs.setSelectedIndex(tabs.indexOfTab("Boarding"));
         Component boardingPanel = tabs.getSelectedComponent();
         componentsOfType(boardingPanel, JTextField.class).get(0).setText(boardingRef);
         click(boardingPanel, "Scan boarding pass & board");
@@ -101,7 +112,7 @@ public class BoardingReferenceGuiTest {
     }
 
     private static void expectReport(JTabbedPane tabs, int booked, int checkedIn, int boarded) {
-        tabs.setSelectedIndex(3);
+        tabs.setSelectedIndex(tabs.indexOfTab("Report"));
         Component reportPanel = tabs.getSelectedComponent();
         click(reportPanel, "Update report");
         JTable report = componentsOfType(reportPanel, JTable.class).get(0);
