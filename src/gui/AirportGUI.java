@@ -267,11 +267,12 @@ public class AirportGUI extends JFrame {
                 return;
             }
 
-            boolean ok = boardingService.board(pass);
-            if (ok) {
+                        try {
+                boardingService.board(pass);
                 resultArea.setText("✅ Boarding successful!\n\n" + boardingPassText(pass));
-            } else {
-                resultArea.setText("❌ Boarding failed (already boarded or boarding is closed)");
+            } catch (BoardingException ex) {
+                // 登機失敗：顯示成員6 丟出的原因
+                resultArea.setText("❌ Boarding failed: " + ex.getMessage());
             }
         });
 
