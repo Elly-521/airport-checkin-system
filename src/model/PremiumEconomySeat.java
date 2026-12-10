@@ -11,10 +11,4 @@ public class PremiumEconomySeat extends Seat {
 
     @Override
     public int getFreeBaggageKg() { return 28; }
-
-    @Override
-    public int getBoardingPriority() { return 1; }
-
-    @Override
-    public int getOverweightFeePerKg() {return 200; }
 }

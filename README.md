@@ -4,7 +4,7 @@ OOP 課程期末分組專題：機場報到與登機系統
 
 ## 專案簡介
 
-本系統管理旅客從**訂位 → 報到 → 劃位 → 託運行李 → 產生登機證 → 登機**的完整流程，並即時更新旅客狀態。
+Swing 桌面程式使用內建的航班與訂位範例，可查詢航班與座位、辦理報到與劃位、在櫃台託運行李、查看登機證、辦理登機及查閱統計。資料在程式執行期間保存在記憶體中，重新啟動後會重新載入範例。
 
 旅客狀態流程：
 
@@ -12,29 +12,37 @@ OOP 課程期末分組專題：機場報到與登機系統
 BOOKED（已訂位） → CHECKED_IN（已報到） → BOARDED（已登機）
 ```
 
-## 系統功能
+## 功能狀態
 
-| 功能 | 說明 | 負責 |
-|---|---|---|
-| 航班管理 | 新增、查詢、修改登機門、延誤 | 成員2 |
-| 旅客與訂位 | 建立旅客與訂位、狀態轉換 | 成員3 |
-| 座位 | 經濟艙／商務艙座位、劃位、座位表 | 成員4 |
-| 報到與行李 | 櫃台報到／線上報到、報到時間檢查、艙等檢查、行李超重費 | 成員5 |
-| 登機證與登機 | 產生並列印登機證、登機順序、登機 | 成員6 |
-| 主選單 | 整合所有功能 | 成員1 |
+### Swing 已完成
 
-### 加強功能
-
-| 負責 | 加強項目 |
+| 分頁 | 可操作的功能 |
 |---|---|
-| 成員1 | 航班報到統計報表（未報到／已報到／已登機人數） |
-| 成員2 | CSV 讀寫航班資料、航班取消 |
-| 成員3 | 新增／取消訂位 |
-| 成員4 | 新增 PremiumEconomySeat（豪華經濟艙） |
-| 成員5 | 單件超過 32kg 拒收 |
-| 成員6 | 登機截止判斷、未登機名單 |
+| Flights | 查詢範例航班、選取航班並查看三種艙等的座位與占用狀態。 |
+| Check-in | 使用訂位代號報到並劃位，檢查截止時間、旅客狀態、座位占用與艙等，成功後顯示登機證。櫃台於起飛前 45 分鐘截止，線上於起飛前 60 分鐘截止。 |
+| Check-in（行李） | 櫃台報到時可輸入一件行李的重量。單件超過 32 公斤會被拒收，超重依艙等費率計算。線上報到不收託運行李。 |
+| Boarding | 輸入訂位代號即可查找報到時保存的登機證並辦理登機，代號不分大小寫。登機於起飛前 15 分鐘截止。 |
+| Report | 按航班統計未報到、已報到、已登機人數及總數。取消訂位不計入任何欄位。 |
 
-## 組員分工
+| 艙等 | 免費行李額度 | 超重費率 | 登機優先序 |
+|---|---:|---:|---:|
+| 商務艙 | 32 公斤 | NT$100／公斤 | 1 |
+| 豪華經濟艙 | 28 公斤 | NT$200／公斤 | 2 |
+| 經濟艙 | 23 公斤 | NT$250／公斤 | 3 |
+
+### 模型或服務已實作，尚未接上 Swing
+
+- `Flight` 可建立航班、修改登機門、延誤及取消。`Booking` 可建立訂位，並可在旅客報到前取消。
+- `BoardingService` 可依艙等排序登機證，並取得已報到但尚未登機的訂位清單。
+- `BoardingPass` 和 `Baggage` 可透過 `Printable.print()` 將資料輸出到終端機。
+
+### 尚未實作
+
+- 航班 CSV 匯入、匯出與跨次執行的資料保存。
+- Swing 的航班管理、訂位管理、登機排序與未登機名單畫面，以及登機證和行李標籤的列印操作。
+- 命令列的報到、登機和統計報表流程。目前命令列可列出範例航班和座位。
+
+## 原課程分工
 
 | 成員 | 姓名 | 負責模組 | 負責檔案 | 報告工作 |
 |---|---|---|---|---|
@@ -55,72 +63,80 @@ airport-checkin-system/
 ├── README.md
 ├── .gitignore
 ├── src/
-│   ├── AirportSystem.java          # 主程式、主選單              成員1
-│   ├── model/
-│   │   ├── Flight.java             # 航班                        成員2
-│   │   ├── Passenger.java          # 旅客                        成員3
-│   │   ├── PassengerStatus.java    # enum：旅客狀態              成員3
-│   │   ├── Booking.java            # 訂位                        成員3
-│   │   ├── Seat.java               # 抽象類別：座位              成員4
-│   │   ├── EconomySeat.java        # 經濟艙座位，繼承 Seat       成員4
-│   │   ├── BusinessSeat.java       # 商務艙座位，繼承 Seat       成員4
-│   │   ├── SeatClass.java          # enum：艙等                  成員4
-│   │   ├── Baggage.java            # 行李，實作 Printable        成員5
-│   │   ├── BoardingPass.java       # 登機證                      成員6
-│   │   └── Printable.java          # 介面：可列印                成員6
-│   └── service/
-│       ├── CheckInService.java     # 介面：報到、行李託運        成員5
-│       ├── CounterCheckInService.java # 櫃台報到（45 分截止）   成員5
-│       ├── OnlineCheckInService.java  # 線上報到（60 分截止）   成員5
-│       ├── CheckInException.java   # 報到失敗的例外              成員5
-│       └── BoardingService.java    # 登機、登機順序              成員6
+│   ├── AirportSystem.java          # 命令列入口
+│   ├── gui/AirportGUI.java          # Swing 入口與四個分頁
+│   ├── app/
+│   │   ├── AirportOperations.java   # 訂位查找、登機證存取及報表
+│   │   └── SampleData.java          # Swing 範例航班、座位與訂位
+│   ├── model/                      # 航班、訂位、旅客、三種艙等、行李與登機證
+│   └── service/                    # 報到、行李計費及登機規則
+├── tests/                          # 可執行的 Java 回歸測試
 └── docs/
-    ├── uml/                        # UML 類別圖                  成員2
-    ├── test/                       # 測試情況與執行截圖          成員1
-    ├── slides/                     # 簡報                        全員
-    └── report/                     # 書面報告                    成員1
+    ├── uml/                        # UML 類別圖與 Mermaid 原始檔
+    ├── demo/                       # 靜態介面展示稿，可切換分頁
+    ├── test/                       # 測試文件與執行截圖
+    ├── slides/                     # 簡報
+    └── report/                     # 書面報告
 ```
 
 ### 類別之間的相依關係
 
-```
-成員2 Flight ─┐
-成員3 Passenger、Booking ─┼─▶ 成員5 CheckInService（介面） ─▶ 成員6 BoardingService ─▶ 成員1 AirportSystem
-成員4 Seat ───┘
-```
-
-成員5 需要成員2～4 的類別，成員6 需要成員2～5 的類別，所以**成員2～4 請先完成並 push**。
+- `AirportGUI` 呼叫 `AirportOperations` 查找訂位、存取登機證與取得報表，也使用報到和登機服務處理操作。
+- `SampleData` 建立 Swing 所用的範例資料。`SeatClass` 定義各艙等的超重費率與登機優先序，座位與服務共用這些規則。
+- [UML 類別圖（SVG）](docs/uml/class-diagram.svg) · [Mermaid 原始檔](docs/uml/class-diagram.mmd) · [靜態介面展示稿](docs/demo/index.html)
 
 ## OOP 概念對照
 
 | 概念 | 用在哪裡 |
 |---|---|
 | 封裝 | Passenger 的狀態只能透過 `checkIn()`、`board()` 修改 |
-| 繼承 | EconomySeat、BusinessSeat 繼承 Seat |
+| 繼承 | EconomySeat、PremiumEconomySeat、BusinessSeat 繼承 Seat |
 | 抽象 | Seat 是抽象類別，不能直接 new |
-| 多型 | 不同座位的 `getFreeBaggageKg()` 回傳不同免費行李額度；主選單用同一個 `doCheckIn()` 處理櫃台和線上報到 |
+| 多型 | 座位子類別提供不同的免費行李額度，Swing 透過 `CheckInService` 介面呼叫櫃台或線上報到。 |
 | 介面 | CheckInService 有櫃台、線上兩種實作；BoardingPass 和 Baggage 都實作 Printable |
 | 例外處理 | 報到失敗丟出 CheckInException |
 
 ### 設計理由（Q&A 用）
 
-- **為什麼 CheckInService 是介面？** 現實中有櫃台和線上兩種報到方式，規則不同（截止時間、能不能託運），但對主選單來說操作一樣。用介面之後，主選單不用寫 if-else 判斷是哪一種，之後要新增「自助報到機」也只要多寫一個類別。
+- **為什麼 CheckInService 是介面？** 櫃台和線上報到有各自的截止時間與行李規則。Swing 依使用者選擇取得服務，再透過同一個介面呼叫報到。
 - **為什麼 Seat 是抽象類別？** 每個座位一定屬於某個艙等，不會有「沒有艙等的座位」，所以不能直接 new Seat。不同艙等的免費行李額度由子類別決定。
 - **為什麼 Printable 是介面？** 登機證和行李條是完全不同的東西，沒有共同的父類別，但都需要「列印」這個能力，所以用介面而不是繼承。
 
 ## 如何執行
 
-需要安裝 JDK 17 以上。在專案根目錄打開 Git Bash：
+請安裝 JDK 17，例如 [Eclipse Temurin 17](https://adoptium.net/temurin/releases/?version=17)，並讓 `java` 和 `javac` 都指向同一套 JDK。使用 macOS 終端機、Linux 終端機或 Windows Git Bash，在專案根目錄確認兩個版本皆為 `17.x`。
 
 ```bash
-# 編譯
-javac -encoding UTF-8 -d out src/*.java src/model/*.java src/service/*.java
-
-# 執行
-java -cp out AirportSystem
+java -version
+javac -version
 ```
 
-用 IntelliJ 或 VS Code 的話，把 `src` 設為 Source Root，直接執行 `AirportSystem.java` 即可。
+### 編譯與啟動 Swing 介面
+
+```bash
+javac --release 17 -encoding UTF-8 -d out src/*.java src/app/*.java src/model/*.java src/service/*.java src/gui/*.java
+java -cp out gui.AirportGUI
+```
+
+啟動後會看到 **Airport Check-in & Boarding System** 視窗，以及 **Flights**、**Check-in**、**Boarding**、**Report** 四個分頁。Swing 需要有桌面圖形介面的環境。
+
+使用 IntelliJ IDEA 或 VS Code 時，將專案 JDK 設為 17、`src` 設為原始碼目錄，再執行 `src/gui/AirportGUI.java` 的 `main`。
+
+### 命令列入口
+
+編譯完成後可用 `java -cp out AirportSystem` 啟動。命令列的報到、登機與報表選項目前仍有占位功能。
+
+### 回歸測試
+
+完成上述編譯後，在專案根目錄執行以下指令。`BoardingReferenceGuiTest` 需要桌面圖形環境。
+
+```bash
+javac --release 17 -encoding UTF-8 -cp out -d out tests/*.java
+java -cp out CounterCheckInServiceTest
+java -cp out CabinPolicyTest
+java -cp out AirportOperationsTest
+java -cp out BoardingReferenceGuiTest
+```
 
 ## Git 協作規則
 
@@ -141,7 +157,7 @@ git commit -m "說明這次改了什麼"
 git push
 ```
 
-## 時程
+## 原課程時程
 
 | 日期 | 工作 |
 |---|---|

@@ -1,0 +1,119 @@
+import java.awt.Component;
+import java.awt.Container;
+import java.util.ArrayList;
+import java.util.List;
+
+import gui.AirportGUI;
+import javax.swing.JButton;
+import javax.swing.JRadioButton;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
+public class BoardingReferenceGuiTest {
+    public static void main(String[] args) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AirportGUI gui = new AirportGUI();
+            try {
+                gui.setVisible(true);
+                JTabbedPane tabs = (JTabbedPane) gui.getContentPane().getComponent(0);
+                expectSeatDisplay(tabs, "10A (ECONOMY)  available");
+                expectReport(tabs, 3, 0, 0);
+
+                checkIn(tabs, "aBc123", "10A", "24", "Counter");
+                expectResult(tabs.getSelectedComponent(), "Excess baggage fee: 250 NTD", "aBc123");
+                expectSeatDisplay(tabs, "10A (ECONOMY)  ✖ occupied");
+                expectReport(tabs, 2, 1, 0);
+                board(tabs, " ABC123 ");
+                expectReport(tabs, 2, 0, 1);
+
+                checkIn(tabs, " DEF456 ", "1A", "", "Counter");
+                board(tabs, "dEf456");
+                checkIn(tabs, "MnO345", "5A", "", "Online");
+                board(tabs, "mno345");
+                expectReport(tabs, 0, 0, 3);
+            } finally {
+                gui.dispose();
+            }
+        });
+        System.out.println("All four Swing tabs passed, including online check-in and mixed-case boarding.");
+    }
+
+    private static void expectSeatDisplay(JTabbedPane tabs, String expectedSeat) {
+        tabs.setSelectedIndex(0);
+        Component flightsPanel = tabs.getSelectedComponent();
+        click(flightsPanel, "Refresh");
+        JTable flights = componentsOfType(flightsPanel, JTable.class).get(0);
+        if (flights.getRowCount() != 2 || !"BR123".equals(flights.getValueAt(0, 0))) {
+            throw new AssertionError("Expected the two sample flights");
+        }
+        flights.setRowSelectionInterval(0, 0);
+        expectResult(flightsPanel, expectedSeat, "BR123");
+    }
+
+    private static void checkIn(JTabbedPane tabs, String ref, String seat, String baggage, String method) {
+        tabs.setSelectedIndex(1);
+        Component checkInPanel = tabs.getSelectedComponent();
+        List<JTextField> checkInFields = componentsOfType(checkInPanel, JTextField.class);
+        checkInFields.get(0).setText(ref);
+        checkInFields.get(1).setText(seat);
+        checkInFields.get(2).setText(baggage);
+        componentsOfType(checkInPanel, JRadioButton.class).stream()
+                .filter(radio -> radio.getText().startsWith(method))
+                .findFirst().orElseThrow().setSelected(true);
+        click(checkInPanel, "Check in");
+        expectResult(checkInPanel, method + " Check-in successful!", ref);
+    }
+
+    private static void board(JTabbedPane tabs, String boardingRef) {
+        tabs.setSelectedIndex(2);
+        Component boardingPanel = tabs.getSelectedComponent();
+        componentsOfType(boardingPanel, JTextField.class).get(0).setText(boardingRef);
+        click(boardingPanel, "Scan boarding pass & board");
+        expectResult(boardingPanel, "Boarding successful!", boardingRef);
+        expectResult(boardingPanel, "BOARDED", boardingRef);
+    }
+
+    private static void expectReport(JTabbedPane tabs, int booked, int checkedIn, int boarded) {
+        tabs.setSelectedIndex(3);
+        Component reportPanel = tabs.getSelectedComponent();
+        click(reportPanel, "Update report");
+        JTable report = componentsOfType(reportPanel, JTable.class).get(0);
+        List<Object> expected = List.of("BR123", 3, booked, checkedIn, boarded);
+        List<Object> actual = new ArrayList<>();
+        for (int column = 0; column < report.getColumnCount(); column++) {
+            actual.add(report.getValueAt(0, column));
+        }
+        if (!expected.equals(actual)) {
+            throw new AssertionError("Expected report " + expected + ", got " + actual);
+        }
+    }
+
+    private static void click(Component panel, String label) {
+        componentsOfType(panel, JButton.class).stream()
+                .filter(button -> label.equals(button.getText()))
+                .findFirst().orElseThrow().doClick(0);
+    }
+
+    private static void expectResult(Component panel, String expected, String ref) {
+        String result = componentsOfType(panel, JTextArea.class).get(0).getText();
+        if (!result.contains(expected)) {
+            throw new AssertionError("Expected " + expected + " for " + ref + ", got: " + result);
+        }
+    }
+
+    private static <T extends Component> List<T> componentsOfType(Component root, Class<T> type) {
+        List<T> result = new ArrayList<>();
+        if (type.isInstance(root)) {
+            result.add(type.cast(root));
+        }
+        if (root instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                result.addAll(componentsOfType(child, type));
+            }
+        }
+        return result;
+    }
+}

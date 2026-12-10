@@ -32,8 +32,9 @@ public abstract class Seat {
     // Implemented by each subclass
     public abstract SeatClass getSeatClass();
     public abstract int getFreeBaggageKg();   // Free checked baggage allowance (kg)
-    public abstract int getBoardingPriority();
-    public abstract int getOverweightFeePerKg();
+
+    public int getBoardingPriority() { return getSeatClass().getBoardingPriority(); }
+    public int getOverweightFeePerKg() { return getSeatClass().getOverweightFeePerKg(); }
 
     @Override
     public String toString() {

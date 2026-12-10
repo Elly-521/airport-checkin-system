@@ -4,7 +4,6 @@ import model.BoardingPass;
 import model.Booking;
 import model.Passenger;
 import model.PassengerStatus;
-import model.SeatClass;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -60,12 +59,11 @@ public class BoardingService {
         return true;
     }
 
-    // TODO: 依登機順序排序（例如商務艙優先）
-    // 登機順序：商務艙優先，同艙等維持原本順序
+    // 依艙等優先序排序，同艙等維持原本順序
     public List<BoardingPass> getBoardingOrder(List<BoardingPass> passes) {
         List<BoardingPass> sorted = new ArrayList<>(passes);
         sorted.sort(Comparator.comparingInt(
-                (BoardingPass p) -> boardingPriority(p.getBooking().getSeatClass())));
+                pass -> pass.getBooking().getSeatClass().getBoardingPriority()));
         return sorted;
     }
 
@@ -80,14 +78,5 @@ public class BoardingService {
             }
         }
         return result;
-    }
-
-    // 數字越小越先登機。用名稱比對，這樣成員4還沒加 PREMIUM_ECONOMY 時也能編譯
-    private int boardingPriority(SeatClass seatClass) {
-        switch (seatClass.name()) {
-            case "BUSINESS":        return 0;
-            case "PREMIUM_ECONOMY": return 1;
-            default:                return 2;
-        }
     }
 }

@@ -49,16 +49,16 @@ public class CounterCheckInService implements CheckInService {
         throw new CheckInException("Seat class does not match the booking");
     }
 
-    // 4. 佔用座位，存到 booking
-    seat.occupy();
-    booking.setSeat(seat);
-
-    // 5. 旅客狀態改成 CHECKED_IN
+    // 4. 先更新旅客狀態，避免重複報到時改動座位或訂位
     try {
         booking.getPassenger().checkIn();
     } catch (IllegalStateException e) {
         throw new CheckInException("Passenger has already checked in or cannot check in");
     }
+
+    // 5. 佔用座位，存到 booking
+    seat.occupy();
+    booking.setSeat(seat);
 
     // 6. 產生並回傳登機證
     String passNo = "BP-" + booking.getBookingRef();
@@ -108,7 +108,7 @@ public int addBaggage(Booking booking, Baggage baggage)
 
     int newOverweight = (int) Math.ceil(Math.max(0, totalWeight - freeKg));
 
-    int fee = (newOverweight - oldOverweight) * 100;
+    int fee = (newOverweight - oldOverweight) * seat.getOverweightFeePerKg();
 
     // 將行李加入訂位資料
     booking.addBaggage(baggage);

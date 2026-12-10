@@ -12,10 +12,4 @@ public class EconomySeat extends Seat {
 
     @Override
     public int getFreeBaggageKg() { return 23; }
-
-    @Override
-    public int getBoardingPriority() {return 2; }
-
-    @Override
-    public int getOverweightFeePerKg() {return 250; }
 }

@@ -6,6 +6,7 @@ build/
 target/
 
 # IDE 設定
+.vs/
 .idea/
 *.iml
 .vscode/

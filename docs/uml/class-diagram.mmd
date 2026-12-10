@@ -1,0 +1,132 @@
+---
+title: Airport Check-in & Boarding System
+config:
+  theme: neutral
+  class:
+    hideEmptyMembersBox: true
+---
+classDiagram
+    direction TB
+
+    class AirportGUI {
+        +main(String[] args)
+    }
+    class AirportSystem {
+        +main(String[] args)
+    }
+    class SampleData {
+        +createAirportOperations() AirportOperations
+    }
+    class AirportOperations {
+        +getFlights() List~Flight~
+        +findBooking(String ref) Booking
+        +saveBoardingPass(BoardingPass pass)
+        +findBoardingPass(String ref) BoardingPass
+        +getFlightReports() List~FlightReport~
+    }
+    class FlightReport {
+        <<record>>
+        +flightNo() String
+        +booked() int
+        +checkedIn() int
+        +boarded() int
+        +total() int
+    }
+
+    class CheckInService {
+        <<interface>>
+        +checkIn(Booking booking, String seatNo) BoardingPass
+        +addBaggage(Booking booking, Baggage baggage) int
+    }
+    class CounterCheckInService
+    class OnlineCheckInService
+    class CheckInException
+    class BoardingService {
+        +board(BoardingPass pass) boolean
+        +getBoardingOrder(List~BoardingPass~ passes) List~BoardingPass~
+        +getNotBoardedList(List~Booking~ bookings) List~Booking~
+    }
+
+    class Flight {
+        +findSeat(String seatNo) Seat
+        +changeGate(String gate)
+        +delay(int minutes)
+        +cancel()
+    }
+    class Booking {
+        +getBookingRef() String
+        +getSeatClass() SeatClass
+        +isCancelled() boolean
+        +cancel()
+    }
+    class Passenger {
+        +getStatus() PassengerStatus
+        +checkIn()
+        +board()
+    }
+    class PassengerStatus {
+        <<enumeration>>
+        BOOKED
+        CHECKED_IN
+        BOARDED
+    }
+    class Seat {
+        <<abstract>>
+        +getSeatClass() SeatClass
+        +getFreeBaggageKg() int
+        +getOverweightFeePerKg() int
+        +getBoardingPriority() int
+    }
+    class EconomySeat
+    class PremiumEconomySeat
+    class BusinessSeat
+    class SeatClass {
+        <<enumeration>>
+        ECONOMY
+        PREMIUM_ECONOMY
+        BUSINESS
+        +getOverweightFeePerKg() int
+        +getBoardingPriority() int
+    }
+    class Printable {
+        <<interface>>
+        +print()
+    }
+    class BoardingPass
+    class Baggage
+
+    AirportGUI ..> SampleData : loads examples
+    AirportGUI --> AirportOperations : uses
+    AirportGUI --> CheckInService : checks in
+    AirportGUI --> BoardingService : boards
+    SampleData ..> AirportOperations : creates
+    AirportOperations --> "0..*" Flight
+    AirportOperations --> "0..*" Booking
+    AirportOperations --> "0..*" BoardingPass : stores
+    AirportOperations ..> FlightReport : returns
+
+    CheckInService <|.. CounterCheckInService
+    CheckInService <|.. OnlineCheckInService
+    CheckInService ..> CheckInException : throws
+    BoardingService ..> BoardingPass : validates
+    BoardingService ..> SeatClass : sorts by priority
+    BoardingPass --> "1" Booking
+    Booking --> "1" Passenger
+    Booking --> "1" Flight
+    Booking --> "1" SeatClass
+    Booking --> "0..1" Seat : assigned
+    Booking o-- "0..*" Baggage
+    Flight *-- "0..*" Seat
+    Passenger --> PassengerStatus
+    Seat <|-- EconomySeat
+    Seat <|-- PremiumEconomySeat
+    Seat <|-- BusinessSeat
+    Seat ..> SeatClass : reads rules
+    Printable <|.. BoardingPass
+    Printable <|.. Baggage
+
+    note for AirportGUI "Swing complete: Flights, Check-in, Boarding, Report"
+    note for AirportOperations "In-memory data; reports exclude cancelled bookings"
+    note for AirportSystem "CLI: flight listing only. Check-in, boarding and reports are pending."
+    note for Flight "Flight and booking management: model only. CSV and persistence: pending."
+    note for BoardingService "Boarding is available in Swing. Ordering and not-boarded list: service only."

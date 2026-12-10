@@ -12,10 +12,4 @@ public class BusinessSeat extends Seat {
 
     @Override
     public int getFreeBaggageKg() { return 32; }
-
-    @Override
-    public int getBoardingPriority() {return 0; }
-
-    @Override
-    public int getOverweightFeePerKg() {return 100; }
 }
