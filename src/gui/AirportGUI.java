@@ -6,12 +6,7 @@ import service.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 // 負責：成員1（組長）
 // 圖形介面（GUI）：主視窗 + 4 個分頁
@@ -35,11 +30,8 @@ import java.util.Map;
 //        └─ 統計報表 ← createReportPanel()
 public class AirportGUI extends JFrame {
 
-    // ===== 資料 =====
-    private List<Flight> flights = new ArrayList<>();
-    private List<Booking> bookings = new ArrayList<>();
-    // 報到成功後，用「訂位代號」記住對應的登機證，登機時要用
-    private Map<String, BoardingPass> boardingPasses = new HashMap<>();
+    // ===== 資料：航班、訂位、登機證（跟文字版選單共用 AirportData）=====
+    private final AirportData data = new AirportData();
 
     // ===== 各組員寫的功能 =====
     // 宣告成「介面」型別：按下按鈕時才決定用櫃台還是線上（多型）
@@ -56,7 +48,7 @@ public class AirportGUI extends JFrame {
 
     // 建構子：建立視窗
     public AirportGUI() {
-        loadSampleData();
+        data.loadSampleData();
 
         setTitle("✈ Airport Check-in & Boarding System");
         setSize(820, 560);
@@ -92,7 +84,7 @@ public class AirportGUI extends JFrame {
         // 點選某一班航班時，下面顯示它的座位
         table.getSelectionModel().addListSelectionListener(e -> {
             int row = table.getSelectedRow();
-            if (row >= 0) showSeats(flights.get(row));
+            if (row >= 0) showSeats(data.getFlights().get(row));
         });
 
         // 下方：座位清單
@@ -118,7 +110,7 @@ public class AirportGUI extends JFrame {
     // 把 flights 清單的資料放進表格
     private void refreshFlightTable() {
         flightTableModel.setRowCount(0); // 先清空
-        for (Flight f : flights) {
+        for (Flight f : data.getFlights()) {
             flightTableModel.addRow(new Object[]{
                     f.getFlightNo(),
                     f.getOrigin(),
@@ -163,9 +155,10 @@ public class AirportGUI extends JFrame {
         group.add(onlineRadio);
 
         JButton checkInButton = new JButton("Check in");
+        JButton seatsButton = new JButton("Show available seats");
 
         // GridLayout(列數, 欄數)：排成整齊的表格狀
-        JPanel form = new JPanel(new GridLayout(6, 2, 8, 8));
+        JPanel form = new JPanel(new GridLayout(7, 2, 8, 8));
         form.add(new JLabel("Booking reference:"));
         form.add(refField);
         form.add(new JLabel("Seat number (e.g. 10A):"));
@@ -177,6 +170,8 @@ public class AirportGUI extends JFrame {
         form.add(new JLabel(""));
         form.add(onlineRadio);
         form.add(new JLabel(""));
+        form.add(seatsButton);
+        form.add(new JLabel(""));
         form.add(checkInButton);
 
         // ---- 下方：結果 ----
@@ -184,12 +179,33 @@ public class AirportGUI extends JFrame {
         resultArea.setEditable(false);
         resultArea.setText("Test bookings:  ABC123 (Economy, 10A/10B/10C)  DEF456 (Business, 1A/1B)  MNO345 (Premium Economy, 5A/5B)  GHI789 / JKL012 (flight CI456)");
 
+        // ---- 按下「顯示空位」：列出這筆訂位的航班中，艙等相符的空位 ----
+        seatsButton.addActionListener(e -> {
+            Booking booking = data.findBooking(refField.getText().trim());
+            if (booking == null) {
+                resultArea.setText("❌ Please enter a valid booking reference first");
+                return;
+            }
+            StringBuilder sb = new StringBuilder();
+            sb.append("Available ").append(booking.getSeatClass())
+              .append(" seats on ").append(booking.getFlight().getFlightNo()).append(":\n");
+            int count = 0;
+            for (Seat s : booking.getFlight().getSeats()) {
+                if (s.isAvailable() && s.getSeatClass() == booking.getSeatClass()) {
+                    sb.append("  ").append(s.getSeatNo()).append("\n");
+                    count++;
+                }
+            }
+            if (count == 0) sb.append("  (no seats available)");
+            resultArea.setText(sb.toString());
+        });
+
         // ---- 按下「報到」按鈕要做的事 ----
         checkInButton.addActionListener(e -> {
             String ref = refField.getText().trim();
             String seatNo = seatField.getText().trim().toUpperCase();
 
-            Booking booking = findBooking(ref);
+            Booking booking = data.findBooking(ref);
             if (booking == null) {
                 resultArea.setText("❌ Booking reference not found: " + ref);
                 return;
@@ -200,12 +216,7 @@ public class AirportGUI extends JFrame {
 
             try {
                 BoardingPass pass = service.checkIn(booking, seatNo);
-
-                if (pass == null) {
-                    resultArea.setText("⚠ Check-in is not implemented yet (checkIn() returned null)");
-                    return;
-                }
-                boardingPasses.put(ref, pass);
+                data.saveBoardingPass(pass);
 
                 String msg = "✅ " + service.getName() + " successful!\n\n" + boardingPassText(pass);
 
@@ -260,14 +271,14 @@ public class AirportGUI extends JFrame {
 
         boardButton.addActionListener(e -> {
             String ref = refField.getText().trim();
-            BoardingPass pass = boardingPasses.get(ref);
+            BoardingPass pass = data.findBoardingPass(ref);
 
             if (pass == null) {
                 resultArea.setText("❌ " + ref + " has not checked in yet (no boarding pass), cannot board");
                 return;
             }
 
-                        try {
+            try {
                 boardingService.board(pass);
                 resultArea.setText("✅ Boarding successful!\n\n" + boardingPassText(pass));
             } catch (BoardingException ex) {
@@ -306,44 +317,18 @@ public class AirportGUI extends JFrame {
         return panel;
     }
 
+    // （成員1 加強功能）每班航班的人數統計，計算邏輯在 AirportData.countByStatus()
     private void refreshReport() {
         reportTableModel.setRowCount(0);
-        for (Flight f : flights) {
-            int total = 0, booked = 0, checkedIn = 0, boarded = 0;
-
-            // 一筆一筆看所有訂位
-            for (Booking b : bookings) {
-                // 不是這班航班的就跳過
-                if (b.getFlight() != f) continue;
-
-                total++;  // 這班航班的總人數 +1
-
-                // 看這位旅客現在的狀態，加到對應的欄位
-                PassengerStatus status = b.getPassenger().getStatus();
-                if (status == PassengerStatus.BOOKED) {
-                    booked++;
-                } else if (status == PassengerStatus.CHECKED_IN) {
-                    checkedIn++;
-                } else if (status == PassengerStatus.BOARDED) {
-                    boarded++;
-                }
-            }
-
-            reportTableModel.addRow(new Object[]{f.getFlightNo(), total, booked, checkedIn, boarded});
+        for (Flight f : data.getFlights()) {
+            int[] c = data.countByStatus(f);   // [總數, 未報到, 已報到, 已登機]
+            reportTableModel.addRow(new Object[]{f.getFlightNo(), c[0], c[1], c[2], c[3]});
         }
     }
 
     // =====================================================
     // 小工具
     // =====================================================
-
-    // 用訂位代號找訂位，找不到回傳 null
-    private Booking findBooking(String ref) {
-        for (Booking b : bookings) {
-            if (b.getBookingRef().equalsIgnoreCase(ref)) return b;
-        }
-        return null;
-    }
 
     // 把登機證整理成要顯示的文字
     private String boardingPassText(BoardingPass pass) {
@@ -357,32 +342,6 @@ public class AirportGUI extends JFrame {
              + "Gate      : " + f.getGate() + "\n"
              + "Boarding  : " + pass.getBoardingTime().format(TIME_FMT) + "\n"
              + "Status    : " + b.getPassenger().getStatus();
-    }
-
-    // 測試資料
-    private void loadSampleData() {
-        Flight br123 = new Flight("BR123", "TPE", "NRT", LocalDateTime.now().plusHours(2), "B5");
-        br123.addSeat(new BusinessSeat("1A"));
-        br123.addSeat(new BusinessSeat("1B"));
-        br123.addSeat(new PremiumEconomySeat("5A"));
-        br123.addSeat(new PremiumEconomySeat("5B"));
-        br123.addSeat(new EconomySeat("10A"));
-        br123.addSeat(new EconomySeat("10B"));
-        br123.addSeat(new EconomySeat("10C"));
-
-        Flight ci456 = new Flight("CI456", "TPE", "HKG", LocalDateTime.now().plusMinutes(50), "A3");
-        ci456.addSeat(new BusinessSeat("2A"));
-        ci456.addSeat(new EconomySeat("20A"));
-        ci456.addSeat(new EconomySeat("20B"));
-
-        flights.add(br123);
-        flights.add(ci456);
-
-        bookings.add(new Booking("ABC123", new Passenger("P001", "Alice Wang", "312345678"), br123, SeatClass.ECONOMY));
-        bookings.add(new Booking("DEF456", new Passenger("P002", "Bob Chen", "323456789"), br123, SeatClass.BUSINESS));
-        bookings.add(new Booking("MNO345", new Passenger("P005", "Emma Wu", "356789012"), br123, SeatClass.PREMIUM_ECONOMY));
-        bookings.add(new Booking("GHI789", new Passenger("P003", "Cathy Lin", "334567890"), ci456, SeatClass.ECONOMY));
-        bookings.add(new Booking("JKL012", new Passenger("P004", "David Lee", "345678901"), ci456, SeatClass.BUSINESS));
     }
 
     // 程式進入點
