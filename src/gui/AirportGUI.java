@@ -12,7 +12,7 @@ import java.awt.*;
 import java.time.format.DateTimeFormatter;
 
 // 負責：成員1（組長）
-// 圖形介面（GUI）：主視窗 + 4 個分頁
+// 圖形介面（GUI）：主視窗 + 5 個分頁
 //
 // 【Swing 基本觀念】
 //   JFrame       = 整個視窗
@@ -30,7 +30,8 @@ import java.time.format.DateTimeFormatter;
 //        ├─ 航班資訊 ← createFlightPanel()
 //        ├─ 報到     ← createCheckInPanel()
 //        ├─ 登機     ← createBoardingPanel()
-//        └─ 統計報表 ← createReportPanel()
+//        ├─ 統計報表 ← createReportPanel()
+//        └─ 訂票     ← createBookingPanel()
 public class AirportGUI extends JFrame {
 
     // ===== 資料 =====
@@ -53,7 +54,7 @@ public class AirportGUI extends JFrame {
     public AirportGUI() {
         airport = SampleData.createAirportOperations();
 
-        setTitle("✈ Airport Check-in & Boarding System");
+        setTitle("✈ Airport Check-in & Boarding System Beta 0.1");
         setSize(820, 560);
         setLocationRelativeTo(null);                    // 視窗放在螢幕正中間
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // 按 X 就結束程式
@@ -64,6 +65,7 @@ public class AirportGUI extends JFrame {
         tabs.addTab("Check-in", createCheckInPanel());
         tabs.addTab("Boarding", createBoardingPanel());
         tabs.addTab("Report", createReportPanel());
+        tabs.addTab("Booking", createBookingPanel());
 
         add(tabs);
     }
@@ -307,6 +309,59 @@ public class AirportGUI extends JFrame {
                     report.flightNo(), report.total(), report.booked(), report.checkedIn(), report.boarded()
             });
         }
+    }
+
+    // 分頁 5：選擇航班與艙等，建立一筆訂位。
+    private JPanel createBookingPanel() {
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JComboBox<Flight> flightBox = new JComboBox<>(airport.getFlights().toArray(new Flight[0]));
+        JComboBox<SeatClass> cabinBox = new JComboBox<>(SeatClass.values());
+        JTextField nameField = new JTextField(15);
+        JTextField passportField = new JTextField(15);
+        JButton bookButton = new JButton("Book flight");
+        JTextArea resultArea = new JTextArea("Select a flight and cabin, then enter the passenger details.");
+        resultArea.setEditable(false);
+
+        JPanel form = new JPanel(new GridLayout(5, 2, 8, 8));
+        form.add(new JLabel("Flight:"));
+        form.add(flightBox);
+        form.add(new JLabel("Cabin:"));
+        form.add(cabinBox);
+        form.add(new JLabel("Passenger name:"));
+        form.add(nameField);
+        form.add(new JLabel("Passport number:"));
+        form.add(passportField);
+        form.add(new JLabel(""));
+        form.add(bookButton);
+
+        bookButton.addActionListener(e -> {
+            Flight flight = (Flight) flightBox.getSelectedItem();
+            if (flight == null) {
+                resultArea.setText("Choose a flight.");
+                return;
+            }
+            SeatClass cabin = (SeatClass) cabinBox.getSelectedItem();
+
+            try {
+                Booking booking = airport.createBooking(flight.getFlightNo(), cabin,
+                        nameField.getText(), passportField.getText());
+                resultArea.setText("Booking successful!\nBooking reference: " + booking.getBookingRef()
+                        + "\nFlight: " + flight.getFlightNo() + "\nCabin: " + cabin
+                        + "\nPassenger: " + booking.getPassenger().getName()
+                        + "\nUse this reference in Check-in to choose a seat.");
+                nameField.setText("");
+                passportField.setText("");
+                refreshReport();
+            } catch (IllegalArgumentException ex) {
+                resultArea.setText("Booking failed: " + ex.getMessage());
+            }
+        });
+
+        panel.add(form, BorderLayout.NORTH);
+        panel.add(new JScrollPane(resultArea), BorderLayout.CENTER);
+        return panel;
     }
 
     // =====================================================

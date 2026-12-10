@@ -5,12 +5,14 @@ import java.util.List;
 
 import gui.AirportGUI;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JRadioButton;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import model.SeatClass;
 
 public class BoardingReferenceGuiTest {
     public static void main(String[] args) throws Exception {
@@ -34,11 +36,33 @@ public class BoardingReferenceGuiTest {
                 checkIn(tabs, "MnO345", "5A", "", "Online");
                 board(tabs, "mno345");
                 expectReport(tabs, 0, 0, 3);
+
+                book(tabs);
+                expectReport(tabs, 1, 0, 3);
+                checkIn(tabs, "bk1", "5B", "", "Online");
+                board(tabs, "BK1");
+                expectReport(tabs, 0, 0, 4);
             } finally {
                 gui.dispose();
             }
         });
-        System.out.println("All four Swing tabs passed, including online check-in and mixed-case boarding.");
+        System.out.println("All five Swing tabs passed, including a new booking through boarding.");
+    }
+
+    private static void book(JTabbedPane tabs) {
+        tabs.setSelectedIndex(tabs.indexOfTab("Booking"));
+        Component bookingPanel = tabs.getSelectedComponent();
+        List<JTextField> fields = componentsOfType(bookingPanel, JTextField.class);
+        List<JComboBox> choices = componentsOfType(bookingPanel, JComboBox.class);
+        choices.get(0).setSelectedIndex(0);
+        choices.get(1).setSelectedItem(SeatClass.PREMIUM_ECONOMY);
+
+        click(bookingPanel, "Book flight");
+        expectResult(bookingPanel, "Passenger name and passport number are required", "empty form");
+        fields.get(0).setText("Beta Tester");
+        fields.get(1).setText("BETATEST123");
+        click(bookingPanel, "Book flight");
+        expectResult(bookingPanel, "Booking reference: BK1", "new booking");
     }
 
     private static void expectSeatDisplay(JTabbedPane tabs, String expectedSeat) {
@@ -81,7 +105,7 @@ public class BoardingReferenceGuiTest {
         Component reportPanel = tabs.getSelectedComponent();
         click(reportPanel, "Update report");
         JTable report = componentsOfType(reportPanel, JTable.class).get(0);
-        List<Object> expected = List.of("BR123", 3, booked, checkedIn, boarded);
+        List<Object> expected = List.of("BR123", booked + checkedIn + boarded, booked, checkedIn, boarded);
         List<Object> actual = new ArrayList<>();
         for (int column = 0; column < report.getColumnCount(); column++) {
             actual.add(report.getValueAt(0, column));

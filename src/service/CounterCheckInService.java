@@ -12,6 +12,7 @@ import model.Seat;
 // 負責：成員5（報到與行李）
 // 櫃台報到：起飛前 45 分鐘截止，可以託運行李
 public class CounterCheckInService implements CheckInService {
+    public static final int CLOSE_MINUTES = 45;
 
     @Override
     public BoardingPass checkIn(Booking booking, String seatNo)
@@ -117,7 +118,7 @@ public int addBaggage(Booking booking, Baggage baggage)
 }
 
     @Override
-    public int getCloseMinutes() { return 45; }
+    public int getCloseMinutes() { return CLOSE_MINUTES; }
 
     @Override
     public String getName() { return "Counter Check-in"; }

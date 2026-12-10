@@ -37,7 +37,47 @@ public class AirportOperationsTest {
 
         check(new BoardingService().board(pass), "Boarding failed");
         expectReports(airport, new FlightReport("BR123", 0, 0, 1));
-        System.out.println("Airport operations passed, including cancellation exclusion and zero-total flight.");
+        verifyNewBookings();
+        System.out.println("Airport operations passed, including booking limits and cancellation exclusion.");
+    }
+
+    private static void verifyNewBookings() throws CheckInException {
+        Flight flight = flight("BR789");
+        flight.addSeat(new EconomySeat("10B"));
+        Flight closed = new Flight("CI001", "TPE", "HKG", LocalDateTime.now().plusMinutes(30), "A3");
+        Flight cancelled = flight("CI002");
+        cancelled.cancel();
+        Booking existing = booking("BK1", flight);
+        AirportOperations airport = new AirportOperations(List.of(flight, closed, cancelled), List.of(existing));
+
+        Booking booked = airport.createBooking("br789", SeatClass.ECONOMY, " Beta Tester ", " TEST123 ");
+        check("BK2".equals(booked.getBookingRef()), "New reference must skip an existing booking");
+        check(booked.getSeat() == null && flight.findSeat("10A").isAvailable(),
+                "Booking must leave seat selection to check-in");
+        check(airport.findBooking("bk2") == booked, "New booking must be immediately available for check-in");
+
+        expectBookingRejected(airport, "BR789", "", "TEST456", "required");
+        expectBookingRejected(airport, "BR789", "Same Passenger", "test123", "already has a booking");
+        expectBookingRejected(airport, "BR789", "Another Passenger", "TEST456", "sold out");
+        expectBookingRejected(airport, "CI001", "Late Passenger", "TEST456", "closed");
+        expectBookingRejected(airport, "CI002", "Test Passenger", "TEST456", "unavailable");
+        check(airport.getFlightReports().get(0).booked() == 2, "Rejected bookings must not change the report");
+
+        existing.cancel();
+        new CounterCheckInService().checkIn(booked, "10A");
+        Booking replacement = airport.createBooking("BR789", SeatClass.ECONOMY, "Another Passenger", "TEST456");
+        check("BK3".equals(replacement.getBookingRef()), "Rejected bookings must not consume references");
+        expectBookingRejected(airport, "BR789", "Third Passenger", "TEST789", "sold out");
+    }
+
+    private static void expectBookingRejected(AirportOperations airport, String flightNo, String name,
+                                              String passportNo, String expected) {
+        try {
+            airport.createBooking(flightNo, SeatClass.ECONOMY, name, passportNo);
+            throw new AssertionError("Expected booking to be rejected: " + expected);
+        } catch (IllegalArgumentException e) {
+            check(e.getMessage().contains(expected), "Booking was rejected for the wrong reason: " + e.getMessage());
+        }
     }
 
     private static void expectReports(AirportOperations airport, FlightReport firstFlight) {

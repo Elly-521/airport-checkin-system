@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airport Check-in System - Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Airport Check-in &amp; Boarding System</h1>
+  <div class="sub">物件導向程式設計 期末專題 · GUI 畫面展示（mock，按鈕沒有實際功能）</div>
+
+  <div class="window">
+    <div class="titlebar">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      Airport Check-in &amp; Boarding System
+    </div>
+
+    <div class="tabs">
+      <button class="on" onclick="showTab(0)">Flights</button>
+      <button onclick="showTab(1)">Check-in</button>
+      <button onclick="showTab(2)">Boarding</button>
+      <button onclick="showTab(3)">Report</button>
+    </div>
+
+    <!-- Tab 1: Flights -->
+    <div class="page on">
+      <table>
+        <tr><th>Flight</th><th>From</th><th>To</th><th>Departure</th><th>Gate</th><th>Status</th></tr>
+        <tr class="sel"><td>BR123</td><td>TPE</td><td>NRT</td><td>12/10 16:30</td><td>B5</td><td class="ok">On time</td></tr>
+        <tr><td>CI456</td><td>TPE</td><td>HKG</td><td>12/10 15:20</td><td>A3</td><td class="ok">On time</td></tr>
+      </table>
+
+      <label class="t">Seats:</label>
+<div class="box">BR123 seats:
+1A (BUSINESS)  available
+1B (BUSINESS)  available
+5A (PREMIUM_ECONOMY)  available
+5B (PREMIUM_ECONOMY)  available
+10A (ECONOMY)  ✖ occupied
+10B (ECONOMY)  available
+10C (ECONOMY)  available</div>
+
+      <p><button class="btn gray">Refresh</button></p>
+    </div>
+
+    <!-- Tab 2: Check-in -->
+    <div class="page">
+      <table class="form">
+        <tr><td>Booking reference:</td><td><input type="text" value="ABC123"></td></tr>
+        <tr><td>Seat number (e.g. 10A):</td><td><input type="text" value="10A"></td></tr>
+        <tr><td>Baggage weight in kg (optional):</td><td><input type="text" value="25"></td></tr>
+        <tr>
+          <td>Check-in type:</td>
+          <td>
+            <label><input type="radio" name="type" checked> Counter (closes 45 min before, baggage OK)</label><br>
+            <label><input type="radio" name="type"> Online (closes 60 min before, no baggage)</label>
+          </td>
+        </tr>
+        <tr><td></td><td><button class="btn">Check in</button></td></tr>
+      </table>
+
+<div class="box">✅ Counter Check-in successful!
+
+━━━━━━━ BOARDING PASS ━━━━━━━
+Passenger : Alice Wang
+Flight    : BR123  TPE → NRT
+Seat      : 10A
+Gate      : B5
+Boarding  : 12/10 16:00
+Status    : CHECKED_IN
+
+🧳 Baggage 25.0 kg checked in. Excess baggage fee: 200 NTD</div>
+    </div>
+
+    <!-- Tab 3: Boarding -->
+    <div class="page">
+      <p>
+        Booking reference: <input type="text" value="ABC123">
+        <button class="btn">Scan boarding pass &amp; board</button>
+      </p>
+
+<div class="box">✅ Boarding successful!
+
+━━━━━━━ BOARDING PASS ━━━━━━━
+Passenger : Alice Wang
+Flight    : BR123  TPE → NRT
+Seat      : 10A
+Gate      : B5
+Boarding  : 12/10 16:00
+Status    : BOARDED</div>
+
+      <label class="t">如果還沒報到：</label>
+<div class="box">❌ GHI789 has not checked in yet (no boarding pass), cannot board</div>
+    </div>
+
+    <!-- Tab 4: Report -->
+    <div class="page">
+      <table>
+        <tr><th>Flight</th><th>Total</th><th>Booked</th><th>Checked-in</th><th>Boarded</th></tr>
+        <tr><td>BR123</td><td>3</td><td>2</td><td>0</td><td>1</td></tr>
+        <tr><td>CI456</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+      </table>
+      <p><button class="btn gray">Update report</button></p>
+    </div>
+  </div>
+
+  <div class="note">
+    * 這頁只是畫面示意，資料是寫死的。實際程式請執行 src/gui/AirportGUI.java。
+  </div>
+
+</div>
+
+<script>
+// 切換分頁
+function showTab(n) {
+  var btns = document.querySelectorAll(".tabs button");
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) {
+    btns[i].className = (i == n) ? "on" : "";
+    pages[i].className = (i == n) ? "page on" : "page";
+  }
+}
+</script>
+</body>
+</html>

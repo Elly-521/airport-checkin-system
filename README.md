@@ -1,10 +1,10 @@
-# ✈️ Airport Check-in & Boarding System
+# ✈️ Airport Check-in & Boarding System Beta 0.1
 
 OOP 課程期末分組專題：機場報到與登機系統
 
 ## 專案簡介
 
-Swing 桌面程式使用內建的航班與訂位範例，可查詢航班與座位、辦理報到與劃位、在櫃台託運行李、查看登機證、辦理登機及查閱統計。資料在程式執行期間保存在記憶體中，重新啟動後會重新載入範例。
+本版使用內建的航班資料，支援訂票、報到劃位、櫃台行李託運、登機與統計。這是課程展示版，請填寫測試用姓名與護照號碼。訂位存在記憶體中，重新啟動後會重設為範例資料。
 
 旅客狀態流程：
 
@@ -23,6 +23,7 @@ BOOKED（已訂位） → CHECKED_IN（已報到） → BOARDED（已登機）
 | Check-in（行李） | 櫃台報到時可輸入一件行李的重量。單件超過 32 公斤會被拒收，超重依艙等費率計算。線上報到不收託運行李。 |
 | Boarding | 輸入訂位代號即可查找報到時保存的登機證並辦理登機，代號不分大小寫。登機於起飛前 15 分鐘截止。 |
 | Report | 按航班統計未報到、已報到、已登機人數及總數。取消訂位不計入任何欄位。 |
+| Booking | 選擇航班與艙等、填寫旅客資料並取得訂位代號。額滿、取消、已到櫃台報到截止時間的航班，以及同旅客的重複訂位都會被拒絕。 |
 
 | 艙等 | 免費行李額度 | 超重費率 | 登機優先序 |
 |---|---:|---:|---:|
@@ -32,15 +33,15 @@ BOOKED（已訂位） → CHECKED_IN（已報到） → BOARDED（已登機）
 
 ### 模型或服務已實作，尚未接上 Swing
 
-- `Flight` 可建立航班、修改登機門、延誤及取消。`Booking` 可建立訂位，並可在旅客報到前取消。
+- `Flight` 可建立航班、修改登機門、延誤及取消。`Booking` 可在旅客報到前取消。
 - `BoardingService` 可依艙等排序登機證，並取得已報到但尚未登機的訂位清單。
 - `BoardingPass` 和 `Baggage` 可透過 `Printable.print()` 將資料輸出到終端機。
 
 ### 尚未實作
 
 - 航班 CSV 匯入、匯出與跨次執行的資料保存。
-- Swing 的航班管理、訂位管理、登機排序與未登機名單畫面，以及登機證和行李標籤的列印操作。
-- 命令列的報到、登機和統計報表流程。目前命令列可列出範例航班和座位。
+- Swing 的航班管理、訂位修改與取消、登機排序與未登機名單畫面，以及登機證和行李標籤的列印操作。
+- 實際票價、付款與開票。
 
 ## 原課程分工
 
@@ -64,9 +65,9 @@ airport-checkin-system/
 ├── .gitignore
 ├── src/
 │   ├── AirportSystem.java          # 命令列入口
-│   ├── gui/AirportGUI.java          # Swing 入口與四個分頁
+│   ├── gui/AirportGUI.java          # Swing 入口與五個分頁
 │   ├── app/
-│   │   ├── AirportOperations.java   # 訂位查找、登機證存取及報表
+│   │   ├── AirportOperations.java   # 建立與查找訂位、登機證存取及報表
 │   │   └── SampleData.java          # Swing 範例航班、座位與訂位
 │   ├── model/                      # 航班、訂位、旅客、三種艙等、行李與登機證
 │   └── service/                    # 報到、行李計費及登機規則
@@ -81,7 +82,7 @@ airport-checkin-system/
 
 ### 類別之間的相依關係
 
-- `AirportGUI` 呼叫 `AirportOperations` 查找訂位、存取登機證與取得報表，也使用報到和登機服務處理操作。
+- Swing 與命令列呼叫 `AirportOperations` 建立和查找訂位、存取登機證與取得報表，也使用報到和登機服務處理操作。
 - `SampleData` 建立 Swing 所用的範例資料。`SeatClass` 定義各艙等的超重費率與登機優先序，座位與服務共用這些規則。
 - [UML 類別圖（SVG）](docs/uml/class-diagram.svg) · [Mermaid 原始檔](docs/uml/class-diagram.mmd) · [靜態介面展示稿](docs/demo/index.html)
 
@@ -118,13 +119,21 @@ javac --release 17 -encoding UTF-8 -d out src/*.java src/app/*.java src/model/*.
 java -cp out gui.AirportGUI
 ```
 
-啟動後會看到 **Airport Check-in & Boarding System** 視窗，以及 **Flights**、**Check-in**、**Boarding**、**Report** 四個分頁。Swing 需要有桌面圖形介面的環境。
+啟動後會看到 **Airport Check-in & Boarding System Beta 0.1** 視窗。Swing 需要有桌面圖形介面的環境。
 
 使用 IntelliJ IDEA 或 VS Code 時，將專案 JDK 設為 17、`src` 設為原始碼目錄，再執行 `src/gui/AirportGUI.java` 的 `main`。
 
 ### 命令列入口
 
-編譯完成後可用 `java -cp out AirportSystem` 啟動。命令列的報到、登機與報表選項目前仍有占位功能。
+編譯完成後可用 `java -cp out AirportSystem` 啟動。命令列和 Swing 共用訂票、報到、登機及報表規則，各自載入範例資料。
+
+可先選 `1` 查詢座位，再選 `2` 使用訂位 `ABC123` 和座位 `10A` 辦理櫃台報到。行李可輸入 `24` 公斤試算超重費，或直接按 Enter 跳過。選 `4` 並輸入 `abc123` 即可登機，選 `5` 查看統計。若要試線上報到，重新啟動後改選 `3`。
+
+### 從新訂位走到登機
+
+1. 在 **Booking** 分頁或命令列選項 `6` 選擇 `BR123` 航班與 `ECONOMY`，輸入測試姓名（如 `Beta Tester`）及測試護照號碼（如 `TEST123`）。記下成功後的訂位代號（如 `BK1`）。
+2. 進入 **Check-in** 或命令列選項 `2`／`3`，輸入新訂位代號並選一個可用的經濟艙座位（新啟動時可用 `10A`）。報到成功後會產生登機證。
+3. 進入 **Boarding** 或命令列選項 `4`，用同一個代號辦理登機，再到 **Report** 更新統計，或使用命令列選項 `5` 查看登機人數。
 
 ### 回歸測試
 
@@ -135,10 +144,19 @@ javac --release 17 -encoding UTF-8 -cp out -d out tests/*.java
 java -cp out CounterCheckInServiceTest
 java -cp out CabinPolicyTest
 java -cp out AirportOperationsTest
+java -cp out AirportSystemCliTest
 java -cp out BoardingReferenceGuiTest
 ```
 
 ## Git 協作規則
+
+同學可以從 `beta/0.1` 下載展示版，再從該版本各自建立工作分支。
+
+```bash
+git clone --branch beta/0.1 https://github.com/Elly-521/airport-checkin-system.git
+cd airport-checkin-system
+git switch -c feature/my-change
+```
 
 1. **寫之前先 pull**：`git pull`
 2. **只改自己負責的檔案**（見上方分工表），要改別人的檔案先在群組講

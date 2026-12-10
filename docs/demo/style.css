@@ -1,0 +1,167 @@
+/* Airport Check-in System - demo page style */
+
+body {
+  margin: 0;
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-family: -apple-system, "PingFang TC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+}
+
+.wrap {
+  max-width: 860px;
+  margin: 30px auto;
+  padding: 0 16px;
+}
+
+h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.sub {
+  color: #6e6e73;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+/* window box */
+.window {
+  background: #fff;
+  border: 1px solid #d2d2d7;
+  border-radius: 10px;
+}
+
+.titlebar {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e5ea;
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+.dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.red { background: #ff5f57; }
+.yellow { background: #febc2e; }
+.green { background: #28c840; margin-right: 14px; }
+
+/* tabs */
+.tabs {
+  padding: 10px 12px 0 12px;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.tabs button {
+  border: none;
+  background: none;
+  font-size: 14px;
+  padding: 6px 12px 8px 12px;
+  color: #6e6e73;
+  cursor: pointer;
+}
+
+.tabs button.on {
+  color: #0071e3;
+  border-bottom: 2px solid #0071e3;
+}
+
+.page {
+  display: none;
+  padding: 16px 18px 20px 18px;
+  min-height: 360px;
+}
+.page.on { display: block; }
+
+/* table */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+th, td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+th {
+  color: #6e6e73;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+tr.sel td { background: #e8f1fd; }
+
+.cancel { color: #d70015; }
+.ok { color: #248a3d; }
+
+/* text output box */
+.box {
+  background: #fafafa;
+  border: 1px solid #e5e5ea;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+label.t {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #6e6e73;
+}
+
+/* form */
+.form td {
+  border: none;
+  padding: 5px 6px;
+}
+.form td:first-child { width: 230px; color: #444; }
+
+input[type=text] {
+  font-size: 14px;
+  padding: 5px 7px;
+  border: 1px solid #c7c7cc;
+  border-radius: 5px;
+  width: 160px;
+}
+
+.btn {
+  font-size: 14px;
+  padding: 6px 14px;
+  border: 1px solid #0071e3;
+  background: #0071e3;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn.gray {
+  background: #fff;
+  color: #1d1d1f;
+  border-color: #c7c7cc;
+}
+
+.note {
+  font-size: 12px;
+  color: #86868b;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .form td:first-child { width: auto; }
+  input[type=text] { width: 120px; }
+}

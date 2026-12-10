@@ -19,6 +19,7 @@ classDiagram
     }
     class AirportOperations {
         +getFlights() List~Flight~
+        +createBooking(String flightNo, SeatClass cabin, String name, String passportNo) Booking
         +findBooking(String ref) Booking
         +saveBoardingPass(BoardingPass pass)
         +findBoardingPass(String ref) BoardingPass
@@ -99,6 +100,9 @@ classDiagram
     AirportGUI --> AirportOperations : uses
     AirportGUI --> CheckInService : checks in
     AirportGUI --> BoardingService : boards
+    AirportSystem --> AirportOperations : uses
+    AirportSystem --> CheckInService : checks in
+    AirportSystem --> BoardingService : boards
     SampleData ..> AirportOperations : creates
     AirportOperations --> "0..*" Flight
     AirportOperations --> "0..*" Booking
@@ -125,8 +129,8 @@ classDiagram
     Printable <|.. BoardingPass
     Printable <|.. Baggage
 
-    note for AirportGUI "Swing complete: Flights, Check-in, Boarding, Report"
+    note for AirportGUI "Swing: Flights, Check-in, Boarding, Report and Booking"
     note for AirportOperations "In-memory data; reports exclude cancelled bookings"
-    note for AirportSystem "CLI: flight listing only. Check-in, boarding and reports are pending."
-    note for Flight "Flight and booking management: model only. CSV and persistence: pending."
+    note for AirportSystem "CLI: flight listing, booking, check-in, boarding and reports"
+    note for Flight "Flight changes and booking cancellation: model only. CSV and persistence: pending."
     note for BoardingService "Boarding is available in Swing. Ordering and not-boarded list: service only."
