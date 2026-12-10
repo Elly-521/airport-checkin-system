@@ -1,27 +1,77 @@
 ---
+title: Airport Check-in and Boarding Workflow
 config:
   theme: neutral
   htmlLabels: false
+  flowchart:
+    wrappingWidth: 255
+    rankSpacing: 31
+    nodeSpacing: 32
+    subGraphTitleMargin:
+      top: 7
+      bottom: 24
   themeVariables:
     fontFamily: "Arial, PingFang TC, sans-serif"
+    fontSize: "15px"
 ---
-flowchart TB
-    Flights["Flights 查詢航班及座位"]
-    Booking["Booking 選航班與艙等<br/>輸入旅客資料"]
-    BookCheck{"資料有效、航班開放<br/>且有艙等餘位？"}
-    Ref["建立訂位代號<br/>BOOKED"]
-    In["Check-in 輸入代號<br/>選擇同艙等座位"]
-    InCheck{"符合報到截止<br/>旅客和座位規則？"}
-    Pass["占用座位並產生登機證<br/>CHECKED_IN"]
-    Boarding["Boarding 以代號查找登機證"]
-    BoardCheck{"有有效登機證<br/>且尚未截止？"}
-    Boarded["登機成功<br/>BOARDED"]
-    Report["Report 重新整理<br/>按航班統計，排除取消訂位"]
+flowchart LR
+    accTitle: Airport Check-in and Boarding Workflow / 機場報到與登機流程
+    accDescr: Three stages show how a traveler books a flight, checks in, and boards. 三個階段說明訂票、報到選位、登機及報表更新。
 
-    Flights --> Booking --> BookCheck
-    BookCheck -->|是| Ref --> In --> InCheck
-    BookCheck -->|否：顯示原因| Booking
-    InCheck -->|是| Pass --> Boarding --> BoardCheck
-    InCheck -->|否：顯示原因| In
-    BoardCheck -->|是| Boarded --> Report
-    BoardCheck -->|否：顯示原因| Boarding
+    subgraph BookingStage["`**1 Booking**
+訂票`"]
+        direction TB
+        Flights["`**Browse flights and seats**
+查詢航班與座位`"]
+        Booking["`**Enter booking details**
+選擇航班、艙等並填旅客資料`"]
+        BookCheck{"`**Is booking allowed?**
+資料有效、航班開放且有空位？`"}
+        Ref["`**Issue booking reference**
+建立訂位代號（BOOKED）`"]
+        Flights --> Booking --> BookCheck
+        BookCheck -->|"Yes<br/>是"| Ref
+        BookCheck -.->|"No · Show reason<br/>否・顯示原因"| Booking
+    end
+
+    subgraph CheckInStage["`**2 Check-in**
+報到與選位`"]
+        direction TB
+        In["`**Enter reference and seat**
+輸入代號，選擇同艙等座位`"]
+        InCheck{"`**Is check-in allowed?**
+旅客與座位合規且未逾時？`"}
+        Pass["`**Issue boarding pass**
+劃位並發證（CHECKED_IN）`"]
+        In --> InCheck
+        InCheck -->|"Yes<br/>是"| Pass
+        InCheck -.->|"No · Show reason<br/>否・顯示原因"| In
+    end
+
+    subgraph BoardingStage["`**3 Boarding and Report**
+登機與報表`"]
+        direction TB
+        Boarding["`**Find boarding pass**
+用訂位代號查找登機證`"]
+        BoardCheck{"`**Valid pass and time?**
+登機證有效且未逾時？`"}
+        Boarded["`**Mark traveler as boarded**
+完成登機（BOARDED）`"]
+        Report["`**Refresh flight report**
+更新航班統計，不計取消訂位`"]
+        Boarding --> BoardCheck
+        BoardCheck -->|"Yes<br/>是"| Boarded --> Report
+        BoardCheck -.->|"No · Show reason<br/>否・顯示原因"| Boarding
+    end
+
+    BookingStage --> CheckInStage --> BoardingStage
+
+    classDef task fill:#ffffff,stroke:#64748b,color:#172436
+    classDef decision fill:#fff7db,stroke:#94651e,color:#2a2317
+    classDef outcome fill:#e7f4ee,stroke:#38745b,color:#173a2b
+    class Flights,Booking,In,Boarding task
+    class BookCheck,InCheck,BoardCheck decision
+    class Ref,Pass,Boarded,Report outcome
+    style BookingStage fill:#f1f6fc,stroke:#a5bad3
+    style CheckInStage fill:#f1f6fc,stroke:#a5bad3
+    style BoardingStage fill:#f1f6fc,stroke:#a5bad3
