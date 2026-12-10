@@ -18,19 +18,19 @@ public class Passenger {
     public String getPassportNo() { return passportNo; }
     public PassengerStatus getStatus() { return status; }
 
-    // TODO: 只有 BOOKED 才能改成 CHECKED_IN，否則丟出 IllegalStateException
+        // 只有 BOOKED 才能改成 CHECKED_IN，否則丟出 IllegalStateException
     public void checkIn() {
         if (status != PassengerStatus.BOOKED) {
-        throw new IllegalStateException("Passenger cannot check in (current status: \" + status + \")");
-    }
-    status = PassengerStatus.CHECKED_IN;
+            throw new IllegalStateException("Passenger cannot check in (current status: " + status + ")");
+        }
+        status = PassengerStatus.CHECKED_IN;
     }
 
-    // TODO: 只有 CHECKED_IN 才能改成 BOARDED，否則丟出 IllegalStateException
+    // 只有 CHECKED_IN 才能改成 BOARDED，否則丟出 IllegalStateException
     public void board() {
         if (status != PassengerStatus.CHECKED_IN) {
-        throw new IllegalStateException("Passenger cannot board (current status: \" + status + \")");
-    }
-    status = PassengerStatus.BOARDED;
+            throw new IllegalStateException("Passenger cannot board (current status: " + status + ")");
+        }
+        status = PassengerStatus.BOARDED;
     }
 }

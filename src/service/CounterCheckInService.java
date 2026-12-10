@@ -49,16 +49,16 @@ public class CounterCheckInService implements CheckInService {
         throw new CheckInException("Seat class does not match the booking");
     }
 
-    // 4. 佔用座位，存到 booking
-    seat.occupy();
-    booking.setSeat(seat);
-
-    // 5. 旅客狀態改成 CHECKED_IN
+        // 4. 旅客狀態改成 CHECKED_IN（先檢查，失敗就不會佔到座位）
     try {
         booking.getPassenger().checkIn();
     } catch (IllegalStateException e) {
         throw new CheckInException("Passenger has already checked in or cannot check in");
     }
+
+    // 5. 佔用座位，存到 booking
+    seat.occupy();
+    booking.setSeat(seat);
 
     // 6. 產生並回傳登機證
     String passNo = "BP-" + booking.getBookingRef();
