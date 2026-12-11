@@ -2,6 +2,9 @@ import model.*;
 import service.*;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -33,6 +36,7 @@ public class AirportSystem {
             System.out.println("5. Check-in report");
             System.out.println("6. Save flights to CSV");
             System.out.println("7. Load flights from CSV (preview)");
+            System.out.println("8. Flight management");
             System.out.println("0. Exit");
             System.out.print("Please choose: ");
             String choice = sc.nextLine().trim();
@@ -45,11 +49,12 @@ public class AirportSystem {
                 case "5": showReport(); break;
                 case "6": saveFlights(); break;
                 case "7": previewFlights(); break;
+                case "8": manageFlights(); break;
                 case "0":
                     System.out.println("Goodbye!");
                     sc.close();
                     return;
-                default:  System.out.println("Please enter 0-7");
+                default:  System.out.println("Please enter 0-8");
             }
         }
     }
@@ -153,6 +158,97 @@ public class AirportSystem {
             }
         } catch (IOException e) {
             System.out.println("Load failed: " + e.getMessage() + " (save the flights first)");
+        }
+    }
+
+    // =====================================================
+    // 負責：成員2（航班管理）：新增航班、改登機門、延誤、取消航班
+    // =====================================================
+    private void manageFlights() {
+        System.out.println("\n--- Flight management ---");
+        System.out.println("1. Add flight");
+        System.out.println("2. Change gate");
+        System.out.println("3. Delay flight");
+        System.out.println("4. Cancel flight");
+        System.out.println("0. Back");
+        System.out.print("Please choose: ");
+        String choice = sc.nextLine().trim();
+        if (choice.equals("0")) return;
+        if (choice.equals("1")) {
+            addFlight();
+            return;
+        }
+        if (!choice.equals("2") && !choice.equals("3") && !choice.equals("4")) {
+            System.out.println("Please enter 0-4");
+            return;
+        }
+
+        System.out.print("Flight number: ");
+        Flight flight = data.findFlight(sc.nextLine());
+        if (flight == null) {
+            System.out.println("Flight not found");
+            return;
+        }
+
+        // Flight 的方法遇到錯誤會丟出例外，這裡統一接住並顯示訊息
+        try {
+            switch (choice) {
+                case "2":
+                    System.out.print("New gate: ");
+                    flight.changeGate(sc.nextLine());
+                    System.out.println("Gate changed: " + flight);
+                    break;
+                case "3":
+                    System.out.print("Delay minutes: ");
+                    flight.delay(Integer.parseInt(sc.nextLine().trim()));
+                    System.out.println("Flight delayed: " + flight);
+                    break;
+                case "4":
+                    System.out.print("Cancel " + flight.getFlightNo() + "? (y/n): ");
+                    if (sc.nextLine().trim().equalsIgnoreCase("y")) {
+                        flight.cancel();
+                        System.out.println("Flight cancelled: " + flight);
+                    }
+                    break;
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a whole number");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Failed: " + e.getMessage());
+        }
+    }
+
+    private void addFlight() {
+        try {
+            System.out.print("Flight number (e.g. JL802): ");
+            String flightNo = sc.nextLine().trim().toUpperCase();
+            System.out.print("From (e.g. TPE): ");
+            String origin = sc.nextLine().trim().toUpperCase();
+            System.out.print("To (e.g. KIX): ");
+            String destination = sc.nextLine().trim().toUpperCase();
+            System.out.print("Departure time (yyyy-MM-dd HH:mm): ");
+            LocalDateTime time = LocalDateTime.parse(sc.nextLine().trim(),
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            System.out.print("Gate: ");
+            String gate = sc.nextLine().trim().toUpperCase();
+
+            Flight flight = new Flight(flightNo, origin, destination, time, gate);
+            System.out.print("Number of business seats: ");
+            flight.addSeats(SeatClass.BUSINESS, Integer.parseInt(sc.nextLine().trim()));
+            System.out.print("Number of premium economy seats: ");
+            flight.addSeats(SeatClass.PREMIUM_ECONOMY, Integer.parseInt(sc.nextLine().trim()));
+            System.out.print("Number of economy seats: ");
+            flight.addSeats(SeatClass.ECONOMY, Integer.parseInt(sc.nextLine().trim()));
+
+            data.addFlight(flight);
+            System.out.println("Flight added: " + flight);
+            System.out.println("   Seats: " + flight.getSeats());
+        } catch (DateTimeParseException e) {
+            System.out.println("Failed: time format must be yyyy-MM-dd HH:mm");
+        } catch (NumberFormatException e) {
+            System.out.println("Failed: seat count must be a whole number");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Failed: " + e.getMessage());
         }
     }
 }
