@@ -41,6 +41,7 @@ public class AirportGUI extends JFrame {
 
     // ===== 畫面上需要在別的方法裡用到的元件 =====
     private DefaultTableModel flightTableModel;
+    private JTable flightTable;
     private JTextArea seatArea;
     private DefaultTableModel reportTableModel;
 
@@ -80,6 +81,8 @@ public class AirportGUI extends JFrame {
         };
         JTable table = new JTable(flightTableModel);
         table.setRowHeight(26);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        flightTable = table;
 
         // 點選某一班航班時，下面顯示它的座位
         table.getSelectionModel().addListSelectionListener(e -> {
@@ -95,10 +98,28 @@ public class AirportGUI extends JFrame {
         JButton refreshButton = new JButton("Refresh");
         refreshButton.addActionListener(e -> refreshFlightTable());
 
+        // （成員2）航班管理按鈕：先在表格選一班航班，再按按鈕
+        JButton addButton = new JButton("Add flight");
+        JButton gateButton = new JButton("Change gate");
+        JButton delayButton = new JButton("Delay");
+        JButton cancelButton = new JButton("Cancel flight");
+        addButton.addActionListener(e -> addFlightDialog());
+        gateButton.addActionListener(e -> changeGateDialog());
+        delayButton.addActionListener(e -> delayDialog());
+        cancelButton.addActionListener(e -> cancelFlightDialog());
+
+        // FlowLayout：按鈕由左到右排成一排
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        buttons.add(refreshButton);
+        buttons.add(addButton);
+        buttons.add(gateButton);
+        buttons.add(delayButton);
+        buttons.add(cancelButton);
+
         JPanel bottom = new JPanel(new BorderLayout(5, 5));
         bottom.add(new JLabel("Seats:"), BorderLayout.NORTH);
         bottom.add(new JScrollPane(seatArea), BorderLayout.CENTER);
-        bottom.add(refreshButton, BorderLayout.SOUTH);
+        bottom.add(buttons, BorderLayout.SOUTH);
 
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         panel.add(bottom, BorderLayout.SOUTH);
@@ -117,9 +138,130 @@ public class AirportGUI extends JFrame {
                     f.getDestination(),
                     f.getDepartureTime().format(TIME_FMT),
                     f.getGate(),
-                    f.isCancelled() ? "Cancelled" : "On time"
+                    f.getStatusText()
             });
         }
+    }
+
+    // =====================================================
+    // 負責：成員2（航班管理）：用 JOptionPane 跳出小視窗輸入資料
+    // =====================================================
+
+    // 取得表格中選取的航班；沒選的話提醒使用者，回傳 null
+    private Flight getSelectedFlight() {
+        int row = flightTable.getSelectedRow();
+        if (row < 0) {
+            showError("Please select a flight in the table first");
+            return null;
+        }
+        return data.getFlights().get(row);
+    }
+
+    private void changeGateDialog() {
+        Flight flight = getSelectedFlight();
+        if (flight == null) return;
+        String gate = JOptionPane.showInputDialog(this,
+                "New gate for " + flight.getFlightNo() + " (now " + flight.getGate() + "):");
+        if (gate == null) return;                       // 按了取消
+        try {
+            flight.changeGate(gate);
+            afterFlightChanged(flight, "Gate changed to " + flight.getGate());
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void delayDialog() {
+        Flight flight = getSelectedFlight();
+        if (flight == null) return;
+        String text = JOptionPane.showInputDialog(this,
+                "Delay " + flight.getFlightNo() + " by how many minutes?");
+        if (text == null) return;
+        try {
+            flight.delay(Integer.parseInt(text.trim()));
+            afterFlightChanged(flight, "New departure time: "
+                    + flight.getDepartureTime().format(TIME_FMT));
+        } catch (NumberFormatException ex) {
+            showError("Please enter a whole number");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void cancelFlightDialog() {
+        Flight flight = getSelectedFlight();
+        if (flight == null) return;
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Cancel flight " + flight.getFlightNo() + "?\nPassengers will no longer be able to check in or board.",
+                "Cancel flight", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (answer != JOptionPane.YES_OPTION) return;
+        try {
+            flight.cancel();
+            afterFlightChanged(flight, "Flight " + flight.getFlightNo() + " cancelled");
+        } catch (IllegalStateException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    private void addFlightDialog() {
+        JTextField noField = new JTextField();
+        JTextField fromField = new JTextField("TPE");
+        JTextField toField = new JTextField();
+        JTextField timeField = new JTextField(java.time.LocalDateTime.now().plusHours(3)
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        JTextField gateField = new JTextField();
+        JTextField businessField = new JTextField("2");
+        JTextField premiumField = new JTextField("2");
+        JTextField economyField = new JTextField("4");
+
+        JPanel form = new JPanel(new GridLayout(8, 2, 6, 6));
+        form.add(new JLabel("Flight number:"));               form.add(noField);
+        form.add(new JLabel("From:"));                        form.add(fromField);
+        form.add(new JLabel("To:"));                          form.add(toField);
+        form.add(new JLabel("Departure (yyyy-MM-dd HH:mm):")); form.add(timeField);
+        form.add(new JLabel("Gate:"));                        form.add(gateField);
+        form.add(new JLabel("Business seats:"));              form.add(businessField);
+        form.add(new JLabel("Premium economy seats:"));       form.add(premiumField);
+        form.add(new JLabel("Economy seats:"));               form.add(economyField);
+
+        int answer = JOptionPane.showConfirmDialog(this, form, "Add flight",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (answer != JOptionPane.OK_OPTION) return;
+
+        try {
+            Flight flight = new Flight(
+                    noField.getText().trim().toUpperCase(),
+                    fromField.getText().trim().toUpperCase(),
+                    toField.getText().trim().toUpperCase(),
+                    java.time.LocalDateTime.parse(timeField.getText().trim(),
+                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                    gateField.getText().trim().toUpperCase());
+            flight.addSeats(SeatClass.BUSINESS, Integer.parseInt(businessField.getText().trim()));
+            flight.addSeats(SeatClass.PREMIUM_ECONOMY, Integer.parseInt(premiumField.getText().trim()));
+            flight.addSeats(SeatClass.ECONOMY, Integer.parseInt(economyField.getText().trim()));
+            data.addFlight(flight);
+            afterFlightChanged(flight, "Flight " + flight.getFlightNo() + " added");
+        } catch (java.time.format.DateTimeParseException ex) {
+            showError("Departure time must be in the format yyyy-MM-dd HH:mm");
+        } catch (NumberFormatException ex) {
+            showError("Seat counts must be whole numbers");
+        } catch (IllegalArgumentException ex) {
+            showError(ex.getMessage());
+        }
+    }
+
+    // 航班資料改變後：更新表格、報表，並顯示座位
+    private void afterFlightChanged(Flight flight, String message) {
+        refreshFlightTable();
+        if (reportTableModel != null) refreshReport();
+        int row = data.getFlights().indexOf(flight);
+        if (row >= 0) flightTable.setRowSelectionInterval(row, row);
+        showSeats(flight);
+        JOptionPane.showMessageDialog(this, "✅ " + message);
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, "❌ " + message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     // 顯示某班航班的座位

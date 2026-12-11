@@ -32,6 +32,23 @@ public class AirportData {
         return new ArrayList<>(boardingPasses.values());
     }
 
+    // （成員2）用航班編號找航班（不分大小寫），找不到回傳 null
+    public Flight findFlight(String flightNo) {
+        if (flightNo == null) return null;
+        for (Flight f : flights) {
+            if (f.getFlightNo().equalsIgnoreCase(flightNo.trim())) return f;
+        }
+        return null;
+    }
+
+    // （成員2）新增航班，航班編號不能重複
+    public void addFlight(Flight flight) {
+        if (findFlight(flight.getFlightNo()) != null) {
+            throw new IllegalArgumentException("Flight " + flight.getFlightNo() + " already exists");
+        }
+        flights.add(flight);
+    }
+
     // 用訂位代號找訂位（不分大小寫），找不到回傳 null
     public Booking findBooking(String bookingRef) {
         if (bookingRef == null) return null;

@@ -1,0 +1,219 @@
+---
+title: Airport Check-in & Boarding System — UML Class Diagram
+---
+classDiagram
+    direction TB
+
+    %% ===== 使用者介面 =====
+    class AirportSystem {
+        -String CSV_FILE$
+        -AirportData data
+        -CheckInService counterCheckIn
+        -CheckInService onlineCheckIn
+        -BoardingService boardingService
+        +main(String[] args)$
+        -run()
+        -doCheckIn(CheckInService service)
+        -doBoarding()
+        -showReport()
+        -saveFlights()
+        -manageFlights()
+        -addFlight()
+    }
+    class AirportGUI {
+        -AirportData data
+        -CheckInService counterCheckIn
+        -CheckInService onlineCheckIn
+        -BoardingService boardingService
+        -createFlightPanel() JPanel
+        -createCheckInPanel() JPanel
+        -createBoardingPanel() JPanel
+        -createReportPanel() JPanel
+        -addFlightDialog()
+        -changeGateDialog()
+        -delayDialog()
+        -cancelFlightDialog()
+    }
+    class JFrame
+
+    %% ===== 系統資料 =====
+    class AirportData {
+        -List~Flight~ flights
+        -List~Booking~ bookings
+        -Map~String, BoardingPass~ boardingPasses
+        +findFlight(String flightNo) Flight
+        +addFlight(Flight flight)
+        +findBooking(String bookingRef) Booking
+        +saveBoardingPass(BoardingPass pass)
+        +findBoardingPass(String bookingRef) BoardingPass
+        +countByStatus(Flight flight) int[]
+        +loadSampleData()
+    }
+
+    %% ===== 航班與座位 =====
+    class Flight {
+        -String flightNo
+        -String origin
+        -String destination
+        -LocalDateTime departureTime
+        -String gate
+        -boolean cancelled
+        -int delayMinutes
+        -List~Seat~ seats
+        +addSeat(Seat seat)
+        +addSeats(SeatClass seatClass, int count)
+        +changeGate(String newGate)
+        +delay(int minutes)
+        +cancel()
+        +findSeat(String seatNo) Seat
+        +getAvailableSeatCount() int
+        +getStatusText() String
+        +toString() String
+    }
+    class Seat {
+        <<abstract>>
+        -String seatNo
+        -boolean available
+        +getSeatNo() String
+        +isAvailable() boolean
+        +occupy()
+        +release()
+        +getSeatClass()* SeatClass
+        +getFreeBaggageKg()* int
+        +getBoardingPriority()* int
+        +getOverweightFeePerKg()* int
+    }
+    class EconomySeat
+    class PremiumEconomySeat
+    class BusinessSeat
+    class SeatClass {
+        <<enumeration>>
+        ECONOMY
+        PREMIUM_ECONOMY
+        BUSINESS
+    }
+
+    %% ===== 旅客與訂位 =====
+    class Passenger {
+        -String id
+        -String name
+        -String passportNo
+        -PassengerStatus status
+        +checkIn()
+        +board()
+    }
+    class PassengerStatus {
+        <<enumeration>>
+        BOOKED
+        CHECKED_IN
+        BOARDED
+    }
+    class Booking {
+        -String bookingRef
+        -SeatClass seatClass
+        -boolean cancelled
+        +setSeat(Seat seat)
+        +addBaggage(Baggage baggage)
+        +cancel()
+    }
+
+    %% ===== 行李與登機證 =====
+    class Printable {
+        <<interface>>
+        +print()
+    }
+    class Baggage {
+        -String tagNo
+        -double weightKg
+        +print()
+    }
+    class BoardingPass {
+        -String passNo
+        -LocalDateTime boardingTime
+        +print()
+    }
+
+    %% ===== 報到 =====
+    class CheckInService {
+        <<interface>>
+        +checkIn(Booking booking, String seatNo) BoardingPass
+        +addBaggage(Booking booking, Baggage baggage) int
+        +getCloseMinutes() int
+        +getName() String
+    }
+    class AbstractCheckInService {
+        <<abstract>>
+        +checkIn(Booking booking, String seatNo) BoardingPass
+    }
+    class CounterCheckInService {
+        +double MAX_BAGGAGE_KG$
+        +addBaggage(Booking booking, Baggage baggage) int
+        +getCloseMinutes() int
+        +getName() String
+    }
+    class OnlineCheckInService {
+        +addBaggage(Booking booking, Baggage baggage) int
+        +getCloseMinutes() int
+        +getName() String
+    }
+
+    %% ===== 登機 =====
+    class BoardingService {
+        +int BOARDING_CLOSE_MINUTES$
+        +board(BoardingPass pass)
+        +getBoardingOrder(List~BoardingPass~ passes) List~BoardingPass~
+        +getNotBoardedList(List~Booking~ bookings) List~Booking~
+    }
+
+    %% ===== 例外與檔案 =====
+    class Exception
+    class CheckInException
+    class BoardingException
+    class FlightCsvManager {
+        +save(List~Flight~ flights, String fileName)$
+        +load(String fileName)$ List~Flight~
+    }
+
+    %% ===== 繼承 =====
+    JFrame <|-- AirportGUI
+    Seat <|-- EconomySeat
+    Seat <|-- PremiumEconomySeat
+    Seat <|-- BusinessSeat
+    AbstractCheckInService <|-- CounterCheckInService
+    AbstractCheckInService <|-- OnlineCheckInService
+    Exception <|-- CheckInException
+    Exception <|-- BoardingException
+
+    %% ===== 實作介面 =====
+    CheckInService <|.. AbstractCheckInService
+    Printable <|.. Baggage
+    Printable <|.. BoardingPass
+
+    %% ===== 組合／聚合 =====
+    Flight "1" *-- "0..*" Seat : seats
+    Booking "1" o-- "0..*" Baggage : baggages
+    AirportData "1" o-- "0..*" Flight : flights
+    AirportData "1" o-- "0..*" Booking : bookings
+    AirportData "1" o-- "0..*" BoardingPass : boardingPasses
+
+    %% ===== 關聯 =====
+    AirportSystem --> AirportData
+    AirportGUI --> AirportData
+    AirportSystem --> CheckInService
+    AirportGUI --> CheckInService
+    AirportSystem --> BoardingService
+    AirportGUI --> BoardingService
+    Booking "0..*" --> "1" Passenger : passenger
+    Booking "0..*" --> "1" Flight : flight
+    Booking "0..1" --> "0..1" Seat : seat
+    BoardingPass "0..*" --> "1" Booking : booking
+    Passenger --> PassengerStatus
+    Booking --> SeatClass
+
+    %% ===== 相依 =====
+    Seat ..> SeatClass
+    CheckInService ..> BoardingPass : creates
+    CheckInService ..> CheckInException : throws
+    BoardingService ..> BoardingException : throws
+    AirportSystem ..> FlightCsvManager
+    FlightCsvManager ..> Flight : reads / writes
