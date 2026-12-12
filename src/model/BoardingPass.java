@@ -7,18 +7,17 @@ import java.time.format.DateTimeFormatter;
 public class BoardingPass implements Printable {
     private String passNo;
     private Booking booking;
-    private LocalDateTime boardingTime;
 
     public BoardingPass(String passNo, Booking booking) {
         this.passNo = passNo;
         this.booking = booking;
-        // 登機時間 = 起飛前 30 分鐘
-        this.boardingTime = booking.getFlight().getDepartureTime().minusMinutes(30);
     }
 
     public String getPassNo() { return passNo; }
     public Booking getBooking() { return booking; }
-    public LocalDateTime getBoardingTime() { return boardingTime; }
+    public LocalDateTime getBoardingTime() { 
+        return booking.getFlight().getDepartureTime().minusMinutes(30);
+    }
 
     @Override
     public void print() {
@@ -33,7 +32,7 @@ public class BoardingPass implements Printable {
             + "  " + flight.getOrigin() + " → " + flight.getDestination());
         System.out.println("Seat           ：" + (seat == null ? "Not assigned" : seat.getSeatNo()));
         System.out.println("Gate           ：" + flight.getGate());
-        System.out.println("Boarding Time  ：" + boardingTime.format(fmt));
+        System.out.println("Boarding Time  ：" + getBoardingTime().format(fmt));
         System.out.println("===================================");
     }
 }
