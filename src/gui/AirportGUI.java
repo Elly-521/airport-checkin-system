@@ -44,6 +44,7 @@ public class AirportGUI extends JFrame {
     private JTable flightTable;
     private JTextArea seatArea;
     private DefaultTableModel reportTableModel;
+    private JTextArea finalCallArea;
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("MM/dd HH:mm");
 
@@ -62,6 +63,10 @@ public class AirportGUI extends JFrame {
         tabs.addTab("Check-in", createCheckInPanel());
         tabs.addTab("Boarding", createBoardingPanel());
         tabs.addTab("Report", createReportPanel());
+        // 切換到 Report 分頁時自動更新，報到、登機後不用再按 Update report
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedIndex() == 3) refreshReport();
+        });
 
         add(tabs);
     }
@@ -487,8 +492,18 @@ public class AirportGUI extends JFrame {
         JButton refreshButton = new JButton("Update report");
         refreshButton.addActionListener(e -> refreshReport());
 
+        // （成員6 加強功能）最後登機廣播名單：已報到但還沒登機的旅客
+        finalCallArea = new JTextArea(7, 40);
+        finalCallArea.setEditable(false);
+        finalCallArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+
+        JPanel bottom = new JPanel(new BorderLayout(5, 5));
+        bottom.add(new JLabel("Final call (checked in but not boarded yet):"), BorderLayout.NORTH);
+        bottom.add(new JScrollPane(finalCallArea), BorderLayout.CENTER);
+        bottom.add(refreshButton, BorderLayout.SOUTH);
+
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        panel.add(refreshButton, BorderLayout.SOUTH);
+        panel.add(bottom, BorderLayout.SOUTH);
 
         refreshReport();
         return panel;
@@ -501,6 +516,15 @@ public class AirportGUI extends JFrame {
             int[] c = data.countByStatus(f);   // [總數, 未報到, 已報到, 已登機]
             reportTableModel.addRow(new Object[]{f.getFlightNo(), c[0], c[1], c[2], c[3]});
         }
+
+        // 最後登機廣播名單（由 BoardingService.getNotBoardedList() 篩選，已取消的航班不列入）
+        StringBuilder sb = new StringBuilder();
+        for (Booking b : boardingService.getNotBoardedList(data.getBookings())) {
+            sb.append(String.format("%-7s Gate %-5s %-8s %-16s Seat %s%n",
+                    b.getFlight().getFlightNo(), b.getFlight().getGate(), b.getBookingRef(),
+                    b.getPassenger().getName(), b.getSeat() == null ? "-" : b.getSeat().getSeatNo()));
+        }
+        finalCallArea.setText(sb.length() == 0 ? "(none)" : sb.toString());
     }
 
     // =====================================================
