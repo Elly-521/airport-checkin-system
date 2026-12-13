@@ -306,7 +306,7 @@ public class AirportGUI extends JFrame {
         JButton seatsButton = new JButton("Show available seats");
         JButton baggageButton = new JButton("Add baggage at counter");
         // GridLayout(列數, 欄數)：排成整齊的表格狀
-        JPanel form = new JPanel(new GridLayout(7, 2, 8, 8));
+        JPanel form = new JPanel(new GridLayout(8, 2, 8, 8));
         form.add(new JLabel("Booking reference:"));
         form.add(refField);
         form.add(new JLabel("Seat number (e.g. 10A):"));
@@ -326,6 +326,8 @@ public class AirportGUI extends JFrame {
         // ---- 下方：結果 ----
         JTextArea resultArea = new JTextArea();
         resultArea.setEditable(false);
+        resultArea.setLineWrap(true);
+        resultArea.setWrapStyleWord(true);
         resultArea.setText("Test bookings:  ABC123 (Economy, 10A/10B/10C)  DEF456 (Business, 1A/1B)  MNO345 (Premium Economy, 5A/5B)  GHI789 / JKL012 (flight CI456)");
 
         // ---- 按下「顯示空位」：列出這筆訂位的航班中，艙等相符的空位 ----
