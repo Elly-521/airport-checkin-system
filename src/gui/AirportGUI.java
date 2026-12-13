@@ -502,7 +502,23 @@ public class AirportGUI extends JFrame {
         JPanel bottom = new JPanel(new BorderLayout(5, 5));
         bottom.add(new JLabel("Final call (checked in but not boarded yet):"), BorderLayout.NORTH);
         bottom.add(new JScrollPane(finalCallArea), BorderLayout.CENTER);
-        bottom.add(refreshButton, BorderLayout.SOUTH);
+        JButton callButton = new JButton("Final call list");
+        callButton.addActionListener(e -> {
+            StringBuilder sb = new StringBuilder();
+            for (Booking b : boardingService.getNotBoardedList(data.getBookings())) {
+                sb.append(b.getBookingRef()).append("  ")
+                  .append(b.getPassenger().getName()).append("  (")
+                    .append(b.getFlight().getFlightNo()).append(")\n");
+            }
+            JOptionPane.showMessageDialog(this,
+                    sb.length() == 0 ? "No passengers waiting to board" : sb.toString(),
+                    "Final call list", JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        JPanel buttons = new JPanel();
+        buttons.add(refreshButton);
+        buttons.add(callButton);
+        panel.add(buttons, BorderLayout.SOUTH);
 
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         panel.add(bottom, BorderLayout.SOUTH);
