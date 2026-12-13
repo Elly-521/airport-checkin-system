@@ -16,6 +16,13 @@ public class CounterCheckInService extends AbstractCheckInService {
     @Override
     public int addBaggage(Booking booking, Baggage baggage) throws CheckInException {
 
+        // 0. 訂位或航班已取消，不能託運
+        if (booking.isCancelled()) {
+            throw new CheckInException("Booking has been cancelled");
+        }
+        if (booking.getFlight().isCancelled()) {
+            throw new CheckInException("Flight has been cancelled");
+        }
         // 1. 必須先報到完成才能託運
         if (booking.getPassenger().getStatus() != PassengerStatus.CHECKED_IN) {
             throw new CheckInException("Passenger must check in first");
