@@ -135,10 +135,13 @@ public class AirportSystem {
                     + "  (" + b.getFlight().getFlightNo() + ")");
         }
 
-        System.out.println("\nBoarding order:");
-        for (BoardingPass p : boardingService.getBoardingOrder(data.getBoardingPasses())) {
+        System.out.println("\nBoarding order (waiting to board):");
+        List<BoardingPass> order = boardingService.getBoardingOrder(data.getBoardingPasses());
+        if (order.isEmpty()) System.out.println("  (none)");
+        for (BoardingPass p : order) {
             Booking b = p.getBooking();
-            System.out.println("  " + b.getSeat().getSeatClass() + "  " + b.getPassenger().getName());
+            System.out.println("  " + b.getFlight().getFlightNo() + "  " + b.getSeat().getSeatClass()
+                    + "  " + b.getPassenger().getName());
         }
     }
 

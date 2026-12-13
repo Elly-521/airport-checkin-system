@@ -53,13 +53,19 @@ public class BoardingService {
         // 5. 旅客狀態改成 BOARDED（由 Passenger.board() 負責）
         passenger.board();
     }
-
-    // 登機順序：數字越小越先登機（商務 → 豪華經濟 → 經濟）
-    // 順序由各種座位自己的 getBoardingPriority() 決定（多型）
+    // 登機順序：只列出「還在等登機」的旅客（已報到、訂位和航班都沒取消）
+    // 先依航班分組，同一班再依座位的 getBoardingPriority() 排序（多型）：商務 → 豪華經濟 → 經濟
     public List<BoardingPass> getBoardingOrder(List<BoardingPass> passes) {
-        List<BoardingPass> sorted = new ArrayList<>(passes);
-        sorted.sort(Comparator.comparingInt(BoardingService::priorityOf));
-        return sorted;
+        List<BoardingPass> waiting = new ArrayList<>();
+        for (BoardingPass p : passes) {
+            if (isWaitingToBoard(p.getBooking())) {
+                waiting.add(p);
+            }
+        }
+        waiting.sort(Comparator
+                .comparing((BoardingPass p) -> p.getBooking().getFlight().getFlightNo())
+                .thenComparingInt(BoardingService::priorityOf));
+        return waiting;
     }
 
     private static int priorityOf(BoardingPass pass) {
@@ -67,15 +73,21 @@ public class BoardingService {
         return (seat == null) ? Integer.MAX_VALUE : seat.getBoardingPriority();
     }
 
-    // （加強）已報到但還沒登機的旅客，用於最後登機廣播
+    // （加強）已報到但還沒登機的旅客，用於最後登機廣播（已取消的訂位、航班不列入）
     public List<Booking> getNotBoardedList(List<Booking> bookings) {
         List<Booking> result = new ArrayList<>();
         for (Booking b : bookings) {
-            if (!b.isCancelled()
-                    && b.getPassenger().getStatus() == PassengerStatus.CHECKED_IN) {
+            if (isWaitingToBoard(b)) {
                 result.add(b);
             }
         }
         return result;
+    }
+
+    // 是否還在等登機：已報到，而且訂位和航班都沒有取消
+    private static boolean isWaitingToBoard(Booking b) {
+        return !b.isCancelled()
+                && !b.getFlight().isCancelled()
+                && b.getPassenger().getStatus() == PassengerStatus.CHECKED_IN;
     }
 }
