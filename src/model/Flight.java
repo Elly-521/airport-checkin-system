@@ -17,22 +17,45 @@ public class Flight {
     private LocalDateTime departureTime;
     private String gate;
     private boolean cancelled = false;
-    private int delayMinutes = 0;           // 累計延誤分鐘數
+    private int delayMinutes = 0;
+    public static final int MAX_DELAY_MINUTES = 1440;     // 一次最多延誤 24 小時
+    public static final int MAX_SEATS_PER_CLASS = 100;    // 每種艙等一次最多新增 100 個座位           // 累計延誤分鐘數
     private List<Seat> seats = new ArrayList<>();
 
     public Flight(String flightNo, String origin, String destination,
                   LocalDateTime departureTime, String gate) {
-        if (flightNo == null || flightNo.isBlank()) {
-            throw new IllegalArgumentException("Flight number cannot be empty");
+        // 只允許英文字母和數字，也避免 CSV 存檔時遇到逗號
+        if (flightNo == null || !flightNo.trim().matches("[A-Za-z0-9]{2,8}")) {
+            throw new IllegalArgumentException("Flight number must be 2-8 letters or digits");
+        }
+        checkPlace(origin, "Origin");
+        checkPlace(destination, "Destination");
+        if (origin.trim().equalsIgnoreCase(destination.trim())) {
+            throw new IllegalArgumentException("Origin and destination cannot be the same");
         }
         if (departureTime == null) {
             throw new IllegalArgumentException("Departure time cannot be empty");
         }
-        this.flightNo = flightNo;
-        this.origin = origin;
-        this.destination = destination;
+        checkGate(gate);
+        this.flightNo = flightNo.trim();
+        this.origin = origin.trim();
+        this.destination = destination.trim();
         this.departureTime = departureTime;
-        this.gate = gate;
+        this.gate = gate.trim();
+    }
+
+    // 出發地、目的地：2~30 個英文字母（可以有空格）
+    private static void checkPlace(String place, String name) {
+        if (place == null || !place.trim().matches("[A-Za-z ]{2,30}")) {
+            throw new IllegalArgumentException(name + " must be 2-30 letters");
+        }
+    }
+
+    // 登機門：1~5 個英文字母或數字
+    private static void checkGate(String gate) {
+        if (gate == null || !gate.trim().matches("[A-Za-z0-9]{1,5}")) {
+            throw new IllegalArgumentException("Gate must be 1-5 letters or digits");
+        }
     }
 
     public String getFlightNo() { return flightNo; }
@@ -55,9 +78,7 @@ public class Flight {
     // 修改登機門
     public void changeGate(String newGate) {
         checkNotCancelled();
-        if (newGate == null || newGate.isBlank()) {
-            throw new IllegalArgumentException("Gate cannot be empty");
-        }
+        checkGate(newGate);
         this.gate = newGate.trim().toUpperCase();
     }
 
@@ -66,6 +87,9 @@ public class Flight {
         checkNotCancelled();
         if (minutes <= 0) {
             throw new IllegalArgumentException("Delay minutes must be a positive number");
+        }
+        if (minutes > MAX_DELAY_MINUTES) {
+            throw new IllegalArgumentException("Delay cannot be more than " + MAX_DELAY_MINUTES + " minutes (24 hours)");
         }
         this.departureTime = departureTime.plusMinutes(minutes);
         this.delayMinutes += minutes;
@@ -91,8 +115,8 @@ public class Flight {
     // 一次新增多個同艙等的座位，座位號碼自動產生（每排 A~D 四個位子）
     // 每種艙等從新的一排開始，例如商務艙 1A~1B，接著豪華經濟艙從 2A 開始
     public void addSeats(SeatClass seatClass, int count) {
-        if (count < 0) {
-            throw new IllegalArgumentException("Seat count cannot be negative");
+        if (count < 0 || count > MAX_SEATS_PER_CLASS) {
+            throw new IllegalArgumentException("Seat count must be 0-" + MAX_SEATS_PER_CLASS);
         }
         int row = getLastRow() + 1;             // 從下一個空的排數開始
         for (int i = 0; i < count; i++) {

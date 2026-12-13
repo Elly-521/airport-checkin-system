@@ -43,10 +43,12 @@ public class AirportData {
 
     // （成員2）新增航班，航班編號不能重複
     public void addFlight(Flight flight) {
-        if (findFlight(flight.getFlightNo()) != null) {
-            throw new IllegalArgumentException("Flight " + flight.getFlightNo() + " already exists");
+        if (!flight.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Departure time must be in the future");
         }
-        flights.add(flight);
+        if (flight.getSeats().isEmpty()) {
+            throw new IllegalArgumentException("A flight must have at least one seat");
+        }
     }
 
     // 用訂位代號找訂位（不分大小寫），找不到回傳 null
