@@ -46,6 +46,7 @@ public class AirportSystem {
             System.out.println("6. Save flights to CSV");
             System.out.println("7. Load flights from CSV (preview)");
             System.out.println("8. Flight management");
+            System.out.println("9. Add baggage at counter");
             System.out.println("0. Exit");
             System.out.print("Please choose: ");
             String choice = sc.nextLine().trim();
@@ -63,7 +64,7 @@ public class AirportSystem {
                     System.out.println("Goodbye!");
                     sc.close();
                     return;
-                default:  System.out.println("Please enter 0-8");
+                default:  System.out.println("Please enter 0-9");
             }
         }
     }
@@ -111,7 +112,27 @@ public class AirportSystem {
             System.out.println("Check-in failed: " + e.getMessage());
         }
     }
-
+    // 櫃台補託運行李：報到後再託運（例如重量輸入錯誤，或線上報到後到櫃台託運）
+    private void addBaggageAtCounter() {
+        System.out.print("Booking reference: ");
+        Booking booking = data.findBooking(sc.nextLine());
+        if (booking == null) {
+            System.out.println("Booking reference not found");
+            return;
+        }
+        System.out.print("Baggage weight in kg: ");
+        try {
+            Baggage baggage = new Baggage("TAG-" + booking.getBookingRef() + "-"
+                    + (booking.getBaggages().size() + 1), Double.parseDouble(sc.nextLine().trim()));
+            int fee = counterCheckIn.addBaggage(booking, baggage);   // 託運一律在櫃台辦理
+            baggage.print();                                         // Printable 介面
+            System.out.println("Excess baggage fee: " + fee + " NTD");
+        } catch (NumberFormatException e) {
+            System.out.println("Baggage weight must be a number");
+        } catch (CheckInException e) {
+            System.out.println("Baggage not accepted: " + e.getMessage());
+        }
+    }
     private void doBoarding() {
         System.out.print("Booking reference: ");
         String ref = sc.nextLine().trim();

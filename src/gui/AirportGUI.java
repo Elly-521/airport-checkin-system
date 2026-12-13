@@ -292,14 +292,14 @@ public class AirportGUI extends JFrame {
 
         // 報到方式：兩個選項只能選一個，所以放進同一個 ButtonGroup
         JRadioButton counterRadio = new JRadioButton("Counter (closes 45 min before, baggage OK)", true);
-        JRadioButton onlineRadio = new JRadioButton("Online (closes 60 min before, no baggage)");
+        JRadioButton onlineRadio = new JRadioButton("Online (closes 60 min before, bags at counter)");
         ButtonGroup group = new ButtonGroup();
         group.add(counterRadio);
         group.add(onlineRadio);
 
         JButton checkInButton = new JButton("Check in");
         JButton seatsButton = new JButton("Show available seats");
-
+        JButton baggageButton = new JButton("Add baggage at counter");
         // GridLayout(列數, 欄數)：排成整齊的表格狀
         JPanel form = new JPanel(new GridLayout(7, 2, 8, 8));
         form.add(new JLabel("Booking reference:"));
@@ -316,7 +316,8 @@ public class AirportGUI extends JFrame {
         form.add(seatsButton);
         form.add(new JLabel(""));
         form.add(checkInButton);
-
+        form.add(new JLabel(""));
+        form.add(baggageButton);
         // ---- 下方：結果 ----
         JTextArea resultArea = new JTextArea();
         resultArea.setEditable(false);
@@ -342,7 +343,29 @@ public class AirportGUI extends JFrame {
             if (count == 0) sb.append("  (no seats available)");
             resultArea.setText(sb.toString());
         });
-
+        // ---- 按下「櫃台補託運」：報到後再託運行李 ----
+        // 例如第一次輸入的重量被拒收，或線上報到後到櫃台託運（Bag Drop）
+        baggageButton.addActionListener(e -> {
+            Booking booking = data.findBooking(refField.getText().trim());
+            if (booking == null) {
+                resultArea.setText("❌ Please enter a valid booking reference first");
+                return;
+            }
+            try {
+                double weight = Double.parseDouble(baggageField.getText().trim());
+                Baggage baggage = new Baggage("TAG-" + booking.getBookingRef() + "-"
+                        + (booking.getBaggages().size() + 1), weight);
+                // 託運一律在櫃台辦理，所以用櫃台報到的服務
+                int fee = counterCheckIn.addBaggage(booking, baggage);
+                resultArea.setText("🧳 Baggage " + weight + " kg checked in for "
+                        + booking.getPassenger().getName() + ". Excess baggage fee: " + fee + " NTD"
+                        + "\nTotal bags: " + booking.getBaggages().size());
+            } catch (NumberFormatException ex) {
+                resultArea.setText("❌ Please enter the baggage weight as a number");
+            } catch (CheckInException ex) {
+                resultArea.setText("❌ Baggage not accepted: " + ex.getMessage());
+            }
+        });
         // ---- 按下「報到」按鈕要做的事 ----
         checkInButton.addActionListener(e -> {
             String ref = refField.getText().trim();
