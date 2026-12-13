@@ -234,7 +234,8 @@ public class AirportGUI extends JFrame {
                     fromField.getText().trim().toUpperCase(),
                     toField.getText().trim().toUpperCase(),
                     java.time.LocalDateTime.parse(timeField.getText().trim(),
-                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+                            DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+                            .withResolverStyle(java.time.format.ResolverStyle.STRICT)),
                     gateField.getText().trim().toUpperCase());
             flight.addSeats(SeatClass.BUSINESS, Integer.parseInt(businessField.getText().trim()));
             flight.addSeats(SeatClass.PREMIUM_ECONOMY, Integer.parseInt(premiumField.getText().trim()));

@@ -231,7 +231,8 @@ public class AirportSystem {
             String destination = sc.nextLine().trim().toUpperCase();
             System.out.print("Departure time (yyyy-MM-dd HH:mm): ");
             LocalDateTime time = LocalDateTime.parse(sc.nextLine().trim(),
-                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+                        DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+                        .withResolverStyle(java.time.format.ResolverStyle.STRICT));
             System.out.print("Gate: ");
             String gate = sc.nextLine().trim().toUpperCase();
 
