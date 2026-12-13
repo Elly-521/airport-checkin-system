@@ -46,19 +46,26 @@ public class CounterCheckInService extends AbstractCheckInService {
         int freeKg = seat.getFreeBaggageKg();
 
         // 5. 計算加入這件行李後，新增的超重公斤數
-        double totalWeight = 0;
+        //    重量先換成「公克」的整數再加總，避免小數相加的誤差（例如 8.3 + 16.6 + 0.1 變成 25.000000000000004）
+        long totalGrams = 0;
         for (Baggage b : booking.getBaggages()) {
-            totalWeight += b.getWeightKg();
+            totalGrams += Math.round(b.getWeightKg() * 1000);
         }
-        int oldOverweight = (int) Math.ceil(Math.max(0, totalWeight - freeKg));
-        totalWeight += baggage.getWeightKg();
-        int newOverweight = (int) Math.ceil(Math.max(0, totalWeight - freeKg));
+        int oldOverweight = overweightKg(totalGrams, freeKg);
+        totalGrams += Math.round(baggage.getWeightKg() * 1000);
+        int newOverweight = overweightKg(totalGrams, freeKg);
 
         int fee = (newOverweight - oldOverweight) * seat.getOverweightFeePerKg();
 
         // 6. 將行李加入訂位資料
         booking.addBaggage(baggage);
         return fee;
+    }
+
+    // 超過免費額度的公斤數，不足 1 公斤以 1 公斤計算
+    private static int overweightKg(long totalGrams, int freeKg) {
+        long overGrams = Math.max(0, totalGrams - freeKg * 1000L);
+        return (int) ((overGrams + 999) / 1000);
     }
 
     @Override

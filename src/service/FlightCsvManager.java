@@ -37,7 +37,11 @@ public class FlightCsvManager {
     public static List<Flight> load(String fileName) throws IOException {
         List<Flight> flights = new ArrayList<>();
         List<String> lines = Files.readAllLines(Path.of(fileName), StandardCharsets.UTF_8);
-        for (int i = 1; i < lines.size(); i++) {            // 第 0 行是標題，跳過
+        // 第 0 行必須是標題，沒有標題代表檔案格式不對（否則第一班航班會被當成標題跳過）
+        if (lines.isEmpty() || !lines.get(0).trim().replace("\uFEFF", "").equals(HEADER)) {
+            throw new IOException("Invalid CSV file: the first line must be the header");
+        }
+        for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i).trim();
             if (line.isEmpty()) continue;
             try {
@@ -64,11 +68,19 @@ public class FlightCsvManager {
                 }
                 Seat seat = createSeat(sp[0], SeatClass.valueOf(sp[1]));
                 f.addSeat(seat);
-                if (!Boolean.parseBoolean(sp[2])) seat.occupy();
+                if (!parseBool(sp[2])) seat.occupy();
             }
         }
-        if (Boolean.parseBoolean(p[5])) f.cancel();
+        if (parseBool(p[5])) f.cancel();
         return f;
+    }
+
+    // 只接受 true / false，拼錯（例如 treu）會報錯，而不是悄悄當成 false
+    private static boolean parseBool(String text) {
+        String t = text.trim().toLowerCase();
+        if (t.equals("true")) return true;
+        if (t.equals("false")) return false;
+        throw new IllegalArgumentException("invalid true/false value '" + text + "'");
     }
 
     // 依艙等建立對應的座位子類別

@@ -27,6 +27,15 @@ public class AirportSystem {
     }
 
     private void run() {
+        try {
+            menuLoop();
+        } catch (java.util.NoSuchElementException e) {
+            // 輸入被關閉（例如按了 Ctrl+Z / Ctrl+D），沒有東西可以讀了，正常結束
+            System.out.println("\nInput closed. Goodbye!");
+        }
+    }
+
+    private void menuLoop() {
         while (true) {
             System.out.println("\n===== Airport Check-in & Boarding System =====");
             System.out.println("1. View flights");
