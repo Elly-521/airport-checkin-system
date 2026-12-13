@@ -429,6 +429,17 @@ public class AirportGUI extends JFrame {
             }
         });
 
+        JButton viewButton = new JButton("View boarding pass");
+        form.add(viewButton);
+        viewButton.addActionListener(e -> {
+            String ref = refField.getText().trim();
+            BoardingPass pass = data.findBoardingPass(ref);
+            if (pass == null) {
+                resultArea.setText("❌ " + ref + " has not checked in yet (no boarding pass)");
+                return;
+            }
+            resultArea.setText(boardingPassText(pass));
+        });
         panel.add(form, BorderLayout.NORTH);
         panel.add(new JScrollPane(resultArea), BorderLayout.CENTER);
         return panel;
