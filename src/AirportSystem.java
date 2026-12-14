@@ -60,6 +60,7 @@ public class AirportSystem {
                 case "6": saveFlights(); break;
                 case "7": previewFlights(); break;
                 case "8": manageFlights(); break;
+                case "9": addBaggageAtCounter(); break;        
                 case "0":
                     System.out.println("Goodbye!");
                     sc.close();
