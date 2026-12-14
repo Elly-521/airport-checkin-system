@@ -367,6 +367,7 @@ public class AirportGUI extends JFrame {
                 resultArea.setText("🧳 Baggage " + weight + " kg checked in for "
                         + booking.getPassenger().getName() + ". Excess baggage fee: " + fee + " NTD"
                         + "\nTotal bags: " + booking.getBaggages().size());
+                        baggageField.setText("");
             } catch (NumberFormatException ex) {
                 resultArea.setText("❌ Please enter the baggage weight as a number");
             } catch (CheckInException ex) {
@@ -410,7 +411,9 @@ public class AirportGUI extends JFrame {
                 }
                 resultArea.setText(msg);
                 refreshFlightTable();
-
+                refField.setText("");
+                seatField.setText("");
+                baggageField.setText("");
             } catch (CheckInException ex) {
                 // 報到失敗：顯示成員5 丟出的錯誤訊息
                 resultArea.setText("❌ Check-in failed: " + ex.getMessage());
