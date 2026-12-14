@@ -518,7 +518,7 @@ public class AirportGUI extends JFrame {
         JPanel buttons = new JPanel();
         buttons.add(refreshButton);
         buttons.add(callButton);
-        panel.add(buttons, BorderLayout.SOUTH);
+        bottom.add(buttons, BorderLayout.SOUTH);
 
         panel.add(new JScrollPane(table), BorderLayout.CENTER);
         panel.add(bottom, BorderLayout.SOUTH);
