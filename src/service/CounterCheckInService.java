@@ -11,7 +11,7 @@ import model.Seat;
 public class CounterCheckInService extends AbstractCheckInService {
 
     // 單件行李上限
-    public static final double MAX_BAGGAGE_KG = 32;
+    public static final double MAX_BAGGAGE_KG = 45;
 
     @Override
     public int addBaggage(Booking booking, Baggage baggage) throws CheckInException {
