@@ -49,8 +49,11 @@ public class AirportData {
         if (flight.getSeats().isEmpty()) {
             throw new IllegalArgumentException("A flight must have at least one seat");
         }
+        if (findFlight(flight.getFlightNo()) != null) {
+            throw new IllegalArgumentException("Flight " + flight.getFlightNo() + " already exists");
+        }
+        flights.add(flight);
     }
-
     // 用訂位代號找訂位（不分大小寫），找不到回傳 null
     public Booking findBooking(String bookingRef) {
         if (bookingRef == null) return null;
